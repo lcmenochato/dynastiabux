@@ -28,7 +28,7 @@ export default async function handler(req, res) {
     reference,
     source: "api_externa",
     customer: {
-      cpf: String(cpf).replace(/\D/g, ""),
+      document: String(cpf).replace(/\D/g, ""),
       numero: String(phone).replace(/\D/g, ""),
       name: username,
       email
