@@ -319,8 +319,8 @@
     <div class="container">
         <!-- Top Bar com Contador -->
         <div class="timer-bar">
-            <div class="timer-title">Oferta adicional opcional</div>
-            <div class="timer-clock">R$ 14,90</div>
+            <div class="timer-title">Tempo para liberar seus Robux</div>
+            <div class="timer-clock" id="timer">09:52</div>
         </div>
 
         <div class="content">
@@ -412,6 +412,32 @@
             </div>
         </div>
     </div>
+
+    <!-- Script para o Cronômetro Funcional -->
+    <script>
+        function startTimer(duration, display) {
+            let timer = duration, minutes, seconds;
+            setInterval(function () {
+                minutes = parseInt(timer / 60, 10);
+                seconds = parseInt(timer % 60, 10);
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                display.textContent = minutes + ":" + seconds;
+
+                if (--timer < 0) {
+                    timer = duration;
+                }
+            }, 1000);
+        }
+
+        window.onload = function () {
+            let nineMinutesFiftyTwo = 9 * 60 + 52;
+            let display = document.querySelector('#timer');
+            startTimer(nineMinutesFiftyTwo, display);
+        };
+    </script>
 
 <script>
 (() => {
