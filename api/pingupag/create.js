@@ -52,8 +52,8 @@ export default async function handler(req, res) {
     }
 
     const id = firstValueDeep(data, ["id", "transaction_id", "transactionId", "transaction_id_internal"]);
-    const code = firstValueDeep(data, ["pix_copy_paste", "copy_paste", "copyPaste", "pix_code", "pixCode", "brcode", "emv", "payload"]);
-    const qr = firstValueDeep(data, ["qr_code_url", "qrcode_url", "qrCodeUrl", "qr_url", "image_url", "qrCode"]);
+    const code = firstValueDeep(data, ["pix_copy_paste", "copy_paste", "copyPaste", "pix_code", "pixCode", "qr_code", "brcode", "emv", "payload"]);
+    const qr = firstValueDeep(data, ["qr_code_url", "qrcode_url", "qrCodeUrl", "qr_url", "image_url", "qrCode"]) || (() => { const base64 = firstValueDeep(data, ["qr_code_base64"]); return base64 ? (String(base64).startsWith("data:") ? String(base64) : "data:image/png;base64," + String(base64)) : ""; })();
     if (!id || (!code && !qr)) {
       console.error("PinguPag create response missing transaction or Pix fields.", { reference, responseKeys: Object.keys(data || {}) });
       return send(res, 502, { success: false, message: "A PinguPag respondeu, mas não retornou o ID e os dados do Pix esperados. Confira o formato da resposta da API." });
