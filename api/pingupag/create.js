@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   const amount = Math.round(Number(body.amount) * 100);
   const email = String(body.email || "").trim().toLowerCase();
   const username = String(body.username || "").trim();
-  if (!Number.isFinite(amount) || amount < 100 || !/^\\S+@\\S+\\.\\S+$/.test(email) || !username) {
+  if (!Number.isFinite(amount) || amount < 100 || !/^\S+@\S+\.\S+$/.test(email) || !username) {
     return send(res, 400, { success: false, message: "Confira o e-mail, usuário Roblox e valor do pedido." });
   }
 
@@ -28,8 +28,8 @@ export default async function handler(req, res) {
     reference,
     source: "api_externa",
     costumes: {
-      cpf: String(cpf).replace(/\\D/g, ""),
-      numero: String(phone).replace(/\\D/g, ""),
+      cpf: String(cpf).replace(/\D/g, ""),
+      numero: String(phone).replace(/\D/g, ""),
       nome: username,
       email
     }
