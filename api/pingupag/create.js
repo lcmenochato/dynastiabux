@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     customer: {
       cpf: String(cpf).replace(/\D/g, ""),
       numero: String(phone).replace(/\D/g, ""),
-      nome: username,
+      name: username,
       email
     }
   };
