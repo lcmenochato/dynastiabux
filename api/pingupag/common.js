@@ -62,6 +62,9 @@ function getCookie(req, name) {
   try { return decodeURIComponent(pair.slice(name.length + 1)); } catch { return pair.slice(name.length + 1); }
 }
 
+const sentPurchaseEvents = new Set();
+const pendingPurchaseEvents = new Map();
+
 export async function reportTikTokPurchase({ req, paymentId, email, amount }) {
   const accessToken = process.env.TIKTOK_ACCESS_TOKEN;
   const normalizedEmail = String(email || "").trim().toLowerCase();
@@ -74,6 +77,10 @@ export async function reportTikTokPurchase({ req, paymentId, email, amount }) {
   }
 
   const eventId = "dynastia_purchase_" + String(paymentId);
+  if (sentPurchaseEvents.has(eventId)) return true;
+  if (pendingPurchaseEvents.has(eventId)) return pendingPurchaseEvents.get(eventId);
+
+  const task = (async () => {
   const forwardedFor = String(req.headers?.["x-forwarded-for"] || "");
   const ip = forwardedFor.split(",")[0].trim() || String(req.headers?.["x-real-ip"] || "");
   const userAgent = String(req.headers?.["user-agent"] || "");
@@ -111,10 +118,16 @@ export async function reportTikTokPurchase({ req, paymentId, email, amount }) {
       console.error("TikTok Events API Purchase rejected.", { httpStatus: response.status, code: result.code, message: result.message, paymentId });
       return false;
     }
+    sentPurchaseEvents.add(eventId);
     console.log("TikTok Purchase accepted.", { paymentId, eventId, value: Number(numericAmount.toFixed(2)), requestId: result.request_id });
     return true;
   } catch (error) {
     console.error("TikTok Events API Purchase network error.", { paymentId, message: error instanceof Error ? error.message : String(error) });
     return false;
   }
+  })();
+
+  pendingPurchaseEvents.set(eventId, task);
+  try { return await task; }
+  finally { pendingPurchaseEvents.delete(eventId); }
 }
