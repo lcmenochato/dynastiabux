@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     description: String(body.product || "Compra de Robux - DynastiaBux").slice(0, 180),
     reference,
     source: "api_externa",
-    costumes: {
+    customer: {
       cpf: String(cpf).replace(/\D/g, ""),
       numero: String(phone).replace(/\D/g, ""),
       nome: username,
