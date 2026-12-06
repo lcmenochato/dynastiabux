@@ -69,7 +69,7 @@ export async function reportTikTokPurchase({ req, paymentId, email, amount }) {
   const accessToken = process.env.TIKTOK_ACCESS_TOKEN;
   const normalizedEmail = String(email || "").trim().toLowerCase();
   const numericAmount = normalizeAmount(amount);
-  if (!accessToken || !paymentId || !/^\\S+@\\S+\\.\\S+$/.test(normalizedEmail) || numericAmount <= 0) {
+  if (!accessToken || !paymentId || !/^\S+@\S+\.\S+$/.test(normalizedEmail) || numericAmount <= 0) {
     console.error("TikTok Purchase not sent: missing or invalid payment data/configuration.", {
       hasToken: Boolean(accessToken), hasPaymentId: Boolean(paymentId), hasEmail: Boolean(normalizedEmail), amount: numericAmount
     });
