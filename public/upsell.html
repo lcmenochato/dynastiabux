@@ -319,17 +319,16 @@
     <div class="container">
         <!-- Top Bar com Contador -->
         <div class="timer-bar">
-            <div class="timer-title">Tempo para liberar seus Robux</div>
-            <div class="timer-clock" id="timer">09:52</div>
+            <div class="timer-title">Oferta adicional opcional</div>
+            <div class="timer-clock">R$ 14,90</div>
         </div>
 
         <div class="content">
             <!-- Título Principal -->
-            <h1 class="main-title">Taxa obrigatória antifraude</h1>
+            <h1 class="main-title">Oferta adicional de Robux</h1>
             
             <p class="description">
-               Para liberar os Robux adquiridos na sua conta, é OBRIGATÓRIO pagar uma taxa antifraude única de <span class="price-tag">R$ 14,90</span>. 
-            </p>Este valor é totalmente reembolsável e será devolvido após a liberação.
+               Se quiser, adicione esta oferta ao seu pedido por <span class="price-tag">R$ 14,90</span>. A compra principal não depende desta opção.
 
             <!-- Card de Checkout / Upsell -->
             <div class="upsell-card">
@@ -340,8 +339,8 @@
                         </svg>
                     </div>
                     <div class="card-header-text">
-                        <div class="card-title">Taxa de liberação dos robux obrigatória</div>
-                        <div class="badge">100% reembolsável</div>
+                        <div class="card-title">Oferta adicional de Robux</div>
+                        <div class="badge">OPCIONAL</div>
                     </div>
                 </div>
 
@@ -352,7 +351,7 @@
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                         </div>
-                        proteção contra fraude e chargeback
+                        Oferta adicional vinculada ao seu pedido
                     </div>
                     <div class="check-item">
                         <div class="check-icon">
@@ -360,7 +359,7 @@
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                         </div>
-                        entrega garantida dos robux
+                        Valor desta oferta: R$ 14,90
                     </div>
                     <div class="check-item">
                         <div class="check-icon">
@@ -368,7 +367,7 @@
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                         </div>
-                        Valor devolvido após a liberação 
+                        Você pode recusar sem afetar a compra principal 
                     </div>
                     <div class="check-item">
                         <div class="check-icon">
@@ -376,18 +375,18 @@
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                         </div>
-                        Pagamento 100% seguro via PIX
+                        Pagamento desta oferta via PIX
                     </div>
                 </div>
 
                 <div class="price-section">
                     <div class="main-price">R$ 14,90</div>
-                    <div class="price-subtext">valor reembolsável apos a liberação</div>
+                    <div class="price-subtext">preço da oferta adicional</div>
                 </div>
             </div>
 
             <!-- Botão de Ação -->
-            <a href="#" class="cta-button">PAGAR AGORA</a>
+            <a href="#" class="cta-button">ADICIONAR AO PEDIDO — R$ 14,90</a>
 
             <!-- Aviso de Atenção -->
             <div class="warning-box">
@@ -397,9 +396,9 @@
                     </svg>
                 </div>
                 <div class="warning-text-container">
-                    <div class="warning-title">ATENÇÃO</div>
+                    <div class="warning-title">IMPORTANTE</div>
                     <div class="warning-desc">
-                      Se você NÃO pagar esta taxa antifraude, seus Robux NÃO serão liberados! O pagamento é OBRIGATÓRIO para processar a liberação na sua conta.
+                      Esta oferta é opcional. Se você não quiser adicioná-la, basta sair desta página; sua compra principal continua independente desta oferta.
                     </div>
                 </div>
             </div>
@@ -409,36 +408,10 @@
                 <svg viewBox="0 0 24 24">
                     <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
                 </svg>
-                <span>Pagamento via PIX — KingdomBux</span>
+                <span>Pagamento via PIX — DynastiaBux</span>
             </div>
         </div>
     </div>
-
-    <!-- Script para o Cronômetro Funcional -->
-    <script>
-        function startTimer(duration, display) {
-            let timer = duration, minutes, seconds;
-            setInterval(function () {
-                minutes = parseInt(timer / 60, 10);
-                seconds = parseInt(timer % 60, 10);
-
-                minutes = minutes < 10 ? "0" + minutes : minutes;
-                seconds = seconds < 10 ? "0" + seconds : seconds;
-
-                display.textContent = minutes + ":" + seconds;
-
-                if (--timer < 0) {
-                    timer = duration;
-                }
-            }, 1000);
-        }
-
-        window.onload = function () {
-            let nineMinutesFiftyTwo = 9 * 60 + 52;
-            let display = document.querySelector('#timer');
-            startTimer(nineMinutesFiftyTwo, display);
-        };
-    </script>
 
 <script>
 (() => {
@@ -524,7 +497,7 @@
     overlay.innerHTML = `
       <div style="width:min(430px,100%);background:#111111;border:1px solid #F5B900;border-radius:18px;padding:22px;box-shadow:0 20px 60px rgba(124,58,237,.35);text-align:center;color:#fff">
         <h2 style="margin:0 0 8px">Pagamento PIX</h2>
-        <p style="margin:0 0 14px;color:#FFE27A">Pague ${money(PRICE)} para concluir.</p>
+        <p style="margin:0 0 14px;color:#FFE27A">Pague ${money(PRICE)} para adicionar esta oferta ao pedido.</p>
         ${qrSrc ? `<div style="background:#fff;border-radius:14px;padding:12px;margin:0 auto 14px;width:min(280px,90%)"><img src="${qrSrc}" style="display:block;width:100%;height:auto"></div>` : ""}
         ${copyPaste ? `<button id="copyUpsellPix" style="width:100%;padding:14px;border:0;border-radius:12px;background:#F5B900;color:#fff;font-weight:800;cursor:pointer">COPIAR CÓDIGO PIX</button>` : ""}
         <p id="upsellPixStatus" style="margin:14px 0 0;color:#E5E5E5">⏳ Aguardando pagamento...</p>
