@@ -438,10 +438,6 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
     const trackedPurchases = JSON.parse(window.localStorage.getItem("dynastia_tiktok_purchases") || "[]") as string[];
     if (!trackedPurchases.includes(purchaseEventId)) {
       window.localStorage.setItem("dynastia_tiktok_purchases", JSON.stringify([...trackedPurchases, purchaseEventId].slice(-100)));
-      const ttq = (window as any).ttq;
-      if (ttq && typeof ttq.track === "function") {
-        ttq.track("Purchase", { value: Number(payment!.amount.toFixed(2)), currency: "BRL" }, { event_id: purchaseEventId });
-      }
     }
     const originalPurchase = JSON.stringify({
       paymentId: payment!.id,
