@@ -456,7 +456,12 @@
         const raw = storage.getItem("kingdom_original_purchase");
         if (!raw) continue;
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(parsed.email))) return parsed;
+        if (!parsed || typeof parsed !== "object") continue;
+        const email = normalizeEmail(parsed.email || parsed.customerEmail);
+        const username = String(parsed.username || parsed.robloxUsername || parsed.roblox_username || parsed.name || "").trim();
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && username) {
+          return { ...parsed, email, username, name: String(parsed.name || username).trim() };
+        }
       } catch (_) {}
     }
     return {};
@@ -551,12 +556,15 @@
 
     let purchase = getParentPurchase();
     let email = normalizeEmail(purchase.email);
+    let username = String(purchase.username || purchase.robloxUsername || purchase.roblox_username || purchase.name || "").trim();
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      alert("Não encontramos os dados da compra neste navegador. Volte à página da compra e acesse o upsell pelo redirecionamento automático após a aprovação do Pix.");
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !username) {
+      alert("Não encontramos o e-mail e o usuário Roblox da compra neste navegador. Volte à página da compra e acesse o upsell pelo redirecionamento automático após a aprovação do Pix.");
       return;
     }
     purchase.email = email;
+    purchase.username = username;
+    purchase.name = String(purchase.name || username).trim();
 
     button.dataset.loading = "1";
     const originalText = button.textContent;
@@ -574,9 +582,9 @@
           source: "dynastiabux-upsell",
           externalReference: "UPSELL-" + (purchase.paymentId || purchase.orderId || "TESTE") + "-" + Date.now() + "-" + Math.random().toString(16).slice(2),
           originalOrderId: purchase.paymentId || purchase.orderId || "",
-          name: purchase.name || "Cliente",
-          email: purchase.email || "",
-          username: purchase.username || ""
+          name: purchase.name,
+          email: purchase.email,
+          username: purchase.username
         })
       });
 
