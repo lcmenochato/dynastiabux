@@ -1,2 +1,2 @@
-// Compatibilidade com o checkout existente; integração isolada em api/pingupag/.
-export { default } from "./pingupag/create.js";
+// Rota de compatibilidade do checkout usando TrustPag.
+export { default } from "./trustpag/create.js";
