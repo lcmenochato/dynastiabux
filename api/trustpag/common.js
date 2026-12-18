@@ -43,5 +43,12 @@ export function makeExternalId() {
 }
 
 export function getApiKey() {
-  return String(process.env.TRUSTPAG_API_KEY || "").trim();
+  // Aceita a chave pura ou o formato "Bearer <chave>" caso o valor da
+  // variável tenha sido colado com o prefixo. O header é montado abaixo.
+  return String(process.env.TRUSTPAG_API_KEY || "")
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/^Bearer\s+/i, "")
+    .trim();
 }
