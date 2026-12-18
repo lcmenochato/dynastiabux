@@ -1,7 +1,7 @@
-import { API_BASE, getApiKey, send } from "./common.js";
+import { API_BASE, getApiKey, readBody, send } from "./common.js";
 
 export default async function handler(req, res) {
-  if (req.method !== "GET") {
+  if (req.method !== "GET" && req.method !== "POST") {
     return send(res, 405, { success: false, message: "Método não permitido." });
   }
 
@@ -10,10 +10,16 @@ export default async function handler(req, res) {
     return send(res, 500, { success: false, message: "Configure TRUSTPAG_API_KEY na Vercel." });
   }
 
+  const body = req.method === "POST" ? readBody(req) : {};
   const rawId =
     req.query?.id ||
+    req.query?.paymentId ||
     req.query?.externalId ||
     req.query?.external_id ||
+    body.id ||
+    body.paymentId ||
+    body.externalId ||
+    body.external_id ||
     "";
 
   const id = Array.isArray(rawId) ? rawId[0] : String(rawId).trim();
@@ -45,8 +51,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Mantém os campos originais da TrustPag para não presumir nomes
-    // de status que ainda não foram especificados na documentação enviada.
     return send(res, 200, {
       ...data,
       success: true,
