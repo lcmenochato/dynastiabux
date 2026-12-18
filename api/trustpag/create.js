@@ -26,28 +26,31 @@ export default async function handler(req, res) {
     return index < 0 ? ["", ""] : [part.slice(0, index).trim().toUpperCase(), part.slice(index + 1).trim()];
   }).filter(([key]) => key));
 
-  const name = String(process.env.TRUSTPAG_CUSTOMER_NAME || fields.NAME || body.customer?.name || "").trim();
+  // O checkout solicita somente o usuário Roblox e o e-mail.
+  // O CPF/CNPJ é fornecido exclusivamente pela configuração privada da Vercel.
+  const username = String(body.username || body.robloxUsername || "").trim();
   const document = String(
     process.env.TRUSTPAG_CPF ||
     process.env.TRUSTPAG_CUSTOMER_CPF ||
     fields.CPF ||
-    body.customer?.document ||
     ""
   ).replace(/\\D/g, "");
-  const email = String(body.email || body.customer?.email || "").trim().toLowerCase();
-  const phone = String(process.env.TRUSTPAG_PHONE || fields.PHONE || body.customer?.phone || "").replace(/\\D/g, "");
+  const email = String(body.email || "").trim().toLowerCase();
 
   if (!Number.isSafeInteger(amount) || amount < 100) {
     return send(res, 400, { success: false, message: "Valor inválido. O mínimo da TrustPag é R$ 1,00." });
   }
-  if (!name || ![11, 14].includes(document.length)) {
+  if (!username) {
+    return send(res, 400, { success: false, message: "Informe seu nome de usuário do Roblox." });
+  }
+  if (!/^\\S+@\\S+\\.\\S+$/.test(email)) {
+    return send(res, 400, { success: false, message: "Informe um e-mail válido." });
+  }
+  if (![11, 14].includes(document.length)) {
     return send(res, 500, {
       success: false,
-      message: "Configure TRUSTPAG_CUSTOMER_NAME e TRUSTPAG_CPF na Vercel com os dados do pagador."
+      message: "Configure TRUSTPAG_CPF na Vercel com o CPF ou CNPJ usado para as cobranças."
     });
-  }
-  if (email && !/^\\S+@\\S+\\.\\S+$/.test(email)) {
-    return send(res, 400, { success: false, message: "E-mail inválido." });
   }
 
   const externalId = String(
@@ -64,10 +67,9 @@ export default async function handler(req, res) {
     externalId,
     description: String(body.description || body.product || "Compra de Robux - DynastiaBux").slice(0, 140),
     customer: {
-      name,
+      name: username,
       document,
-      ...(email ? { email } : {}),
-      ...(phone ? { phone } : {})
+      email
     }
   };
 
