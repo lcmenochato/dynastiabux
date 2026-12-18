@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     process.env.TRUSTPAG_CUSTOMER_CPF ||
     fields.CPF ||
     ""
-  ).replace(/\\D/g, "");
+  ).replace(/\D/g, "");
   const email = String(body.email || "").trim().toLowerCase();
 
   if (!Number.isSafeInteger(amount) || amount < 100) {
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
   if (!username) {
     return send(res, 400, { success: false, message: "Informe seu nome de usuário do Roblox." });
   }
-  if (!/^\\S+@\\S+\\.\\S+$/.test(email)) {
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
     return send(res, 400, { success: false, message: "Informe um e-mail válido." });
   }
   if (![11, 14].includes(document.length)) {
@@ -107,7 +107,7 @@ export default async function handler(req, res) {
     const id = firstValueDeep(data, ["id", "chargeId", "charge_id", "transactionId", "transaction_id"]);
     const copyPaste = firstValueDeep(data, ["copyPaste", "copy_paste", "pixCopyPaste", "pix_copy_paste", "brcode", "brCode", "emv", "payload"]);
     let qrCode = firstValueDeep(data, ["qrCodeBase64", "qr_code_base64", "qrCode", "qr_code", "qrCodeUrl", "qr_code_url"]);
-    if (qrCode && !/^data:image\\//i.test(String(qrCode)) && !/^https?:\\/\\//i.test(String(qrCode))) {
+    if (qrCode && !/^data:image\//i.test(String(qrCode)) && !/^https?:\/\//i.test(String(qrCode))) {
       qrCode = "data:image/png;base64," + String(qrCode);
     }
 
