@@ -66,16 +66,10 @@ export default async function handler(req, res) {
     amount,
     externalId,
     description: String(body.description || body.product || "Compra de Robux - DynastiaBux").slice(0, 140),
-    customer: {
-      name: username,
-      document,
-      email
-    }
+    customer: { name: username, document, email }
   };
 
-  if (process.env.TRUSTPAG_CALLBACK_URL) {
-    payload.callbackUrl = process.env.TRUSTPAG_CALLBACK_URL;
-  }
+  if (process.env.TRUSTPAG_CALLBACK_URL) payload.callbackUrl = process.env.TRUSTPAG_CALLBACK_URL;
   if (body.metadata !== undefined) {
     payload.metadata = typeof body.metadata === "string" ? body.metadata : JSON.stringify(body.metadata);
   }
@@ -83,25 +77,38 @@ export default async function handler(req, res) {
   try {
     const upstream = await fetch(API_BASE + "/pix/charges", {
       method: "POST",
+      redirect: "manual",
       headers: {
         Authorization: "Bearer " + apiKey,
         "Content-Type": "application/json",
+        Accept: "application/json",
         "Idempotency-Key": externalId
       },
       body: JSON.stringify(payload),
       cache: "no-store"
     });
 
-    const data = await upstream.json().catch(() => ({}));
+    const responseText = await upstream.text();
+    let data = {};
+    try { data = responseText ? JSON.parse(responseText) : {}; } catch {
+      data = { message: responseText.slice(0, 500) };
+    }
+
     const authDiagnostics = {
       apiKeyPresent: Boolean(apiKey),
       apiKeyLength: apiKey.length,
-      apiKeyHasBearerPrefix: /^Bearer\\s/i.test(apiKey),
+      apiKeyHasBearerPrefixInEnv: /^Bearer\s/i.test(String(process.env.TRUSTPAG_API_KEY || "").trim()),
       requestHost: new URL(API_BASE).host,
-      responseHost: (() => { try { return new URL(upstream.url).host; } catch { return "unavailable"; } })(),
-      redirected: upstream.redirected,
-      responseStatus: upstream.status
+      responseStatus: upstream.status,
+      redirected: upstream.status >= 300 && upstream.status < 400,
+      redirectLocationHost: (() => {
+        try {
+          const location = upstream.headers.get("location");
+          return location ? new URL(location, API_BASE).host : null;
+        } catch { return "unavailable"; }
+      })()
     };
+
     if (!upstream.ok || data.success === false || data.error) {
       console.error("TrustPag create charge error.", {
         ...authDiagnostics,
