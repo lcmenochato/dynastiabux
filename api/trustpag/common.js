@@ -47,7 +47,7 @@ export function makeExternalId() {
 export function getApiKey() {
   return String(process.env.TRUSTPAG_API_KEY || "")
     .trim()
-    .replace(/^Bearer\\s+/i, "")
+    .replace(/^Bearer\s+/i, "")
     .replace(/^[\"']|[\"']$/g, "")
     .trim();
 }
