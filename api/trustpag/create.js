@@ -60,6 +60,12 @@ export default async function handler(req, res) {
       message: "Configure TRUSTPAG_CPF na Vercel com o CPF ou CNPJ usado para as cobranças."
     });
   }
+  if (customerPhone.length < 10 || customerPhone.length > 13) {
+    return send(res, 500, {
+      success: false,
+      message: "Configure TRUSTPAG_CUSTOMER_PHONE na Vercel com um telefone válido."
+    });
+  }
 
   const externalId = String(
     body.externalId ||
@@ -74,9 +80,8 @@ export default async function handler(req, res) {
     amount,
     externalId,
     description: String(body.description || body.product || "Compra de Robux - DynastiaBux").slice(0, 140),
-    customer: { name: customerName, document, email }
+    customer: { name: customerName, document, email, phone: customerPhone }
   };
-  if (customerPhone) payload.customer.phone = customerPhone;
 
   if (process.env.TRUSTPAG_CALLBACK_URL) payload.callbackUrl = process.env.TRUSTPAG_CALLBACK_URL;
   if (body.metadata !== undefined) {
