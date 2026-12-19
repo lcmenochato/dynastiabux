@@ -124,13 +124,18 @@ export default async function handler(req, res) {
     };
 
     if (!upstream.ok || data.success === false || data.error) {
+      const providerError = data.message || data.error || "A TrustPag não conseguiu criar o Pix.";
+      const errorMessage = typeof providerError === "string"
+        ? providerError
+        : String(providerError.message || providerError.description || providerError.code || "A TrustPag não conseguiu processar a cobrança.");
       console.error("TrustPag create charge error.", {
         ...authDiagnostics,
-        message: data.message || data.error || "API error"
+        providerError
       });
       return send(res, upstream.status >= 400 ? upstream.status : 502, {
         success: false,
-        message: data.message || data.error || "A TrustPag não conseguiu criar o Pix."
+        message: errorMessage,
+        providerCode: typeof providerError === "object" ? providerError.code || null : null
       });
     }
 
