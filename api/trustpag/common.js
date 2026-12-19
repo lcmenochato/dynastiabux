@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-export const API_BASE = "https://www.trustpag.space/api/v1";
+// Use exatamente o host informado na documentação da TrustPag.
+export const API_BASE = "https://trustpag.space/api/v1";
 
 export function send(res, status, body) {
   res.statusCode = status;
@@ -42,6 +43,11 @@ export function makeExternalId() {
   return "dynastia_" + Date.now() + "_" + randomUUID().replace(/-/g, "").slice(0, 12);
 }
 
+// Aceita a chave pura ou colada por engano já com o prefixo Bearer.
 export function getApiKey() {
-  return String(process.env.TRUSTPAG_API_KEY || "").trim();
+  return String(process.env.TRUSTPAG_API_KEY || "")
+    .trim()
+    .replace(/^Bearer\s+/i, "")
+    .replace(/^["']|["']$/g, "")
+    .trim();
 }
