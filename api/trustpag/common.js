@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-export const API_BASE = "https://trustpag.space/api/v1";
+export const API_BASE = "https://www.trustpag.space/api/v1";
 
 export function send(res, status, body) {
   res.statusCode = status;
