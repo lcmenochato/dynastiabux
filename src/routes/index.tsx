@@ -391,7 +391,13 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
         })
       });
       const data = await response.json();
-      if (!response.ok || data.success === false) throw new Error(data.message || "Não foi possível gerar o Pix.");
+      if (!response.ok || data.success === false) {
+        const apiMessage = data.message;
+        const readableMessage = typeof apiMessage === "string"
+          ? apiMessage
+          : apiMessage?.message || apiMessage?.description || apiMessage?.code || "Não foi possível gerar o Pix.";
+        throw new Error(String(readableMessage));
+      }
       const id = String(data.paymentId || data.transaction_id || data.transactionId || data.id || data.reference || "");
       const code = String(data.copyPaste || data.pix_copy_paste || data.copy_paste || data.pix_code || data.pixCode || data.qr_code || "");
       const qr = String(data.qrcodeUrl || data.qr_code_url || data.qrCodeUrl || data.qr_url || "");
