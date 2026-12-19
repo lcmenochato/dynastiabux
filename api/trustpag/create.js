@@ -93,9 +93,18 @@ export default async function handler(req, res) {
     });
 
     const data = await upstream.json().catch(() => ({}));
+    const authDiagnostics = {
+      apiKeyPresent: Boolean(apiKey),
+      apiKeyLength: apiKey.length,
+      apiKeyHasBearerPrefix: /^Bearer\\s/i.test(apiKey),
+      requestHost: new URL(API_BASE).host,
+      responseHost: (() => { try { return new URL(upstream.url).host; } catch { return "unavailable"; } })(),
+      redirected: upstream.redirected,
+      responseStatus: upstream.status
+    };
     if (!upstream.ok || data.success === false || data.error) {
       console.error("TrustPag create charge error.", {
-        httpStatus: upstream.status,
+        ...authDiagnostics,
         message: data.message || data.error || "API error"
       });
       return send(res, upstream.status >= 400 ? upstream.status : 502, {
