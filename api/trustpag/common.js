@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-// Use exatamente o host informado na documentação da TrustPag.
-export const API_BASE = "https://trustpag.space/api/v1";
+// Use o host canonico para evitar o redirecionamento 308.
+export const API_BASE = "https://www.trustpag.space/api/v1";
 
 export function send(res, status, body) {
   res.statusCode = status;
@@ -47,7 +47,7 @@ export function makeExternalId() {
 export function getApiKey() {
   return String(process.env.TRUSTPAG_API_KEY || "")
     .trim()
-    .replace(/^Bearer\s+/i, "")
-    .replace(/^["']|["']$/g, "")
+    .replace(/^Bearer\\s+/i, "")
+    .replace(/^[\"']|[\"']$/g, "")
     .trim();
 }
