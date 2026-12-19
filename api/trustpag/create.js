@@ -35,6 +35,8 @@ export default async function handler(req, res) {
     fields.CPF ||
     ""
   ).replace(/\D/g, "");
+  const customerName = String(process.env.TRUSTPAG_CUSTOMER_NAME || fields.NAME || "").trim();
+  const customerPhone = String(process.env.TRUSTPAG_CUSTOMER_PHONE || fields.PHONE || "").replace(/\D/g, "");
   const email = String(body.email || "").trim().toLowerCase();
 
   if (!Number.isSafeInteger(amount) || amount < 100) {
@@ -42,6 +44,12 @@ export default async function handler(req, res) {
   }
   if (!username) {
     return send(res, 400, { success: false, message: "Informe seu nome de usuário do Roblox." });
+  }
+  if (!customerName) {
+    return send(res, 500, {
+      success: false,
+      message: "Configure TRUSTPAG_CUSTOMER_NAME na Vercel com o nome completo do pagador."
+    });
   }
   if (!/^\S+@\S+\.\S+$/.test(email)) {
     return send(res, 400, { success: false, message: "Informe um e-mail válido." });
@@ -66,8 +74,9 @@ export default async function handler(req, res) {
     amount,
     externalId,
     description: String(body.description || body.product || "Compra de Robux - DynastiaBux").slice(0, 140),
-    customer: { name: username, document, email }
+    customer: { name: customerName, document, email }
   };
+  if (customerPhone) payload.customer.phone = customerPhone;
 
   if (process.env.TRUSTPAG_CALLBACK_URL) payload.callbackUrl = process.env.TRUSTPAG_CALLBACK_URL;
   if (body.metadata !== undefined) {
