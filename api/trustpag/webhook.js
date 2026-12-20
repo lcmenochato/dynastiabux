@@ -15,6 +15,18 @@ function safeEqual(a, b) {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
+function findMetadataDeep(value, depth = 0) {
+  if (!value || typeof value !== "object" || depth > 10) return null;
+  for (const [key, candidate] of Object.entries(value)) {
+    if (key.toLowerCase() === "metadata" && candidate && typeof candidate === "object" && !Array.isArray(candidate)) return candidate;
+  }
+  for (const child of Object.values(value)) {
+    const found = findMetadataDeep(child, depth + 1);
+    if (found) return found;
+  }
+  return null;
+}
+
 function parseMetadata(value) {
   if (!value) return {};
   if (typeof value === "object" && !Array.isArray(value)) return value;
@@ -27,11 +39,11 @@ function parseMetadata(value) {
   }
 }
 
-function asMoney(value) {
+function asMoney(value, isCents = false) {
   const amount = Number(String(value ?? "").replace(",", "."));
   if (!Number.isFinite(amount) || amount <= 0) return 0;
-  // A TrustPag recebe amount em centavos; a API de eventos recebe BRL.
-  return amount >= 500 ? Number((amount / 100).toFixed(2)) : Number(amount.toFixed(2));
+  // O checkout envia o valor em BRL no metadata; a TrustPag trabalha em centavos.
+  return Number((isCents ? amount / 100 : amount).toFixed(2));
 }
 
 function hashEmail(value) {
@@ -118,8 +130,8 @@ export default async function handler(req, res) {
       return send(res, 500, { success: false, message: "Token da Events API do TikTok não configurado." });
     }
 
-    const verifiedMetadata = parseMetadata(firstValueDeep(verified, ["metadata"]));
-    const webhookMetadata = parseMetadata(firstValueDeep(body, ["metadata"]));
+    const verifiedMetadata = parseMetadata(findMetadataDeep(verified) || firstValueDeep(verified, ["metadata"]));
+    const webhookMetadata = parseMetadata(findMetadataDeep(body) || firstValueDeep(body, ["metadata"]));
     const metadata = { ...webhookMetadata, ...verifiedMetadata };
     const email = String(
       firstValueDeep(verified, ["email", "customerEmail", "customer_email"]) ||
@@ -134,8 +146,11 @@ export default async function handler(req, res) {
       return send(res, 422, { success: false, message: "E-mail do comprador não encontrado na cobrança aprovada." });
     }
 
+    const providerAmount = firstValueDeep(verified, ["amountInCents", "amount_in_cents"]);
     const rawAmount = firstValueDeep(verified, ["amount", "value", "total"]);
-    const value = asMoney(rawAmount || metadata.amount);
+    const value = metadata.amount
+      ? asMoney(metadata.amount)
+      : asMoney(providerAmount || rawAmount, true);
     if (!value) {
       console.error("TikTok Purchase: valor ausente na cobrança aprovada.", { paymentId });
       return send(res, 422, { success: false, message: "Valor da cobrança aprovada não encontrado." });
