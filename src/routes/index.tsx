@@ -387,7 +387,17 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
           email: email.trim(), username: username.trim(),
           amount: Number(total.toFixed(2)),
           product: lines.map(p => String(p.amount) + " Robux x" + String(items[p.amount])).join(", "),
-          source: "kingdom-robux-new"
+          source: "kingdom-robux-new",
+          metadata: {
+            email: email.trim().toLowerCase(),
+            username: username.trim(),
+            amount: Number(total.toFixed(2)),
+            product: lines.map(p => String(p.amount) + " Robux x" + String(items[p.amount])).join(", "),
+            ttclid: new URLSearchParams(window.location.search).get("ttclid") || "",
+            ttp: (document.cookie.match(/(?:^|;\\s*)_ttp=([^;]+)/) || [])[1] || "",
+            pageUrl: window.location.href,
+            referrer: document.referrer
+          }
         })
       });
       const data = await response.json();
@@ -440,11 +450,6 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
 ) {
   setPaid(true);
   try {
-    const purchaseEventId = "dynastia_purchase_" + payment!.id;
-    const trackedPurchases = JSON.parse(window.localStorage.getItem("dynastia_tiktok_purchases") || "[]") as string[];
-    if (!trackedPurchases.includes(purchaseEventId)) {
-      window.localStorage.setItem("dynastia_tiktok_purchases", JSON.stringify([...trackedPurchases, purchaseEventId].slice(-100)));
-    }
     const originalPurchase = JSON.stringify({
       paymentId: payment!.id,
       email: email.trim(),
