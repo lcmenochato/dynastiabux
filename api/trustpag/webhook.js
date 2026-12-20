@@ -168,6 +168,9 @@ export default async function handler(req, res) {
 
     const user = { email: hashEmail(email) };
     if (ttp) user.ttp = ttp;
+    if (ttclid) user.ttclid = ttclid;
+    if (metadata.ip) user.ip = String(metadata.ip).trim();
+    if (metadata.userAgent || metadata.user_agent) user.user_agent = String(metadata.userAgent || metadata.user_agent).trim();
     const event = {
       event: "Purchase",
       event_time: Math.floor(Date.now() / 1000),
@@ -177,12 +180,12 @@ export default async function handler(req, res) {
         currency: "BRL",
         value,
         content_type: "product",
-        description: product
+        description: product,
+        order_id: paymentId
       },
       page: { url: pageUrl }
     };
     if (referrer) event.page.referrer = referrer;
-    if (ttclid) event.ad = { callback: ttclid };
 
     const tiktokResponse = await fetch(
       "https://business-api.tiktok.com/open_api/v1.3/event/track/",
