@@ -78,7 +78,7 @@ export default async function handler(req, res) {
 
   const paymentId = String(firstValueDeep(body, [
     "paymentId", "payment_id", "transactionId", "transaction_id",
-    "chargeId", "charge_id", "id"
+    "chargeId", "charge_id", "externalId", "external_id", "reference", "id"
   ]) || "").trim();
 
   if (!paymentId) {
