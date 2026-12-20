@@ -247,7 +247,7 @@ export function Index() {
     if (el.scrollLeft < third * 0.5) el.scrollLeft += third;
     else if (el.scrollLeft > third * 1.5) el.scrollLeft -= third;
   };
-  const marquee = "👑 KINGDOM ROBUX   ROBUXBARATO   10% OFF NA SUA PRIMEIRA COMPRA!   ";
+  const marquee = <>👑 KINGDOM ROBUX <span className="mx-2 rounded-md bg-[#17202b] px-3 py-1 font-black tracking-wider text-white shadow-sm">NATALBUX</span> 10% OFF NA SUA PRIMEIRA COMPRA!　　</>;
 
   return (
     <div className="min-h-screen bg-kingdom font-sans">
@@ -256,7 +256,7 @@ export function Index() {
       <div className="kingdom-snowfall" aria-hidden="true" />
       <div className="overflow-hidden bg-gold py-2 text-primary-foreground">
         <div className="flex w-max animate-marquee whitespace-pre font-display text-sm font-extrabold">
-          {marquee.repeat(6)}
+          {Array.from({ length: 6 }, (_, i) => <span key={i}>{marquee}</span>)}
         </div>
       </div>
 
