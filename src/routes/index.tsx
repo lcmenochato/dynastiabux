@@ -47,7 +47,10 @@ function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void 
   const soldOut = "soldOut" in p && p.soldOut;
   return (
     <div className="w-48 sm:w-52 shrink-0 snap-start overflow-hidden rounded-3xl border border-border bg-card shadow-gold">
-      <img src={p.img} alt={`${p.amount} Robux`} width={1024} height={1536} loading="lazy" className="aspect-[2/3] w-full object-cover" />
+      <div className="relative aspect-[2/3] w-full overflow-hidden">
+        <img src={p.img} alt={`${p.amount} Robux`} width={1024} height={1536} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <img src="https://i.postimg.cc/YqXVCYZX/1797809225277.png" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover" />
+      </div>
       <div className="space-y-1.5 p-3">
         <h3 className="font-display text-base font-bold">{p.amount.toLocaleString("pt-BR")} ROBUX</h3>
         <div className="flex items-center gap-1 text-primary">
