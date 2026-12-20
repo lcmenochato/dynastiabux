@@ -239,3 +239,27 @@ button.bg-gold, .bg-gold {background:var(--gradient-gold)}
 .bg-muted {background-color:#555960}
 .border-border {border-color:rgba(218,220,224,.55)}
 header {box-shadow:0 5px 24px rgba(220,220,224,.13)}
+
+/* Neve discreta de Natal — camada decorativa sem bloquear interações */
+.kingdom-snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: .34;
+  background-image:
+    radial-gradient(2px 2px at 18px 32px, rgba(255,255,255,.78) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 74px 118px, rgba(255,255,255,.68) 98%, transparent),
+    radial-gradient(2px 2px at 142px 66px, rgba(255,255,255,.72) 98%, transparent),
+    radial-gradient(1px 1px at 205px 154px, rgba(255,255,255,.65) 98%, transparent);
+  background-size: 260px 210px;
+  animation: kingdom-snow-fall 19s linear infinite;
+}
+@keyframes kingdom-snow-fall {
+  from { background-position: 0 -210px; }
+  to { background-position: 35px 420px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kingdom-snowfall { animation: none; }
+}
