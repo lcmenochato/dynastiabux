@@ -83,7 +83,8 @@ export default async function handler(req, res) {
     customer: { name: customerName, document, email, phone: customerPhone }
   };
 
-  if (process.env.TRUSTPAG_CALLBACK_URL) payload.callbackUrl = process.env.TRUSTPAG_CALLBACK_URL;
+  const callbackUrl = String(process.env.TRUSTPAG_CALLBACK_URL || "").trim();
+  if (callbackUrl) payload.callbackUrl = callbackUrl;
   if (body.metadata !== undefined) {
     payload.metadata = typeof body.metadata === "string" ? body.metadata : JSON.stringify(body.metadata);
   }
