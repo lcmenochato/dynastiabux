@@ -82,7 +82,7 @@ function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void 
 }
 
 function Logo({ big }: { big?: boolean }) {
-  if (big) return <div className="flex h-28 w-52 max-w-full items-center justify-center overflow-hidden"><img src="https://i.postimg.cc/FKjWs8L5/1793321103487.png" alt="Kingdom Robux" className="h-full w-full scale-[1.18] object-contain" /></div>;
+  if (big) return <div className="flex h-28 w-52 max-w-full items-center justify-center overflow-hidden"><img src="https://i.postimg.cc/XqWJqTZH/1797810316719.png" alt="Kingdom Robux" className="h-full w-full object-contain" /></div>;
   return <img src="https://i.postimg.cc/FKjWs8L5/1793321103487.png" alt="Kingdom Robux" className="h-20 w-auto max-w-[280px] object-contain sm:h-24" />;
 }
 
@@ -253,6 +253,7 @@ export function Index() {
     <div className="min-h-screen bg-kingdom font-sans">
       
       {view === "home" && <DemoPurchasePopup />}
+      <div className="kingdom-snowfall" aria-hidden="true" />
       <div className="overflow-hidden bg-gold py-2 text-primary-foreground">
         <div className="flex w-max animate-marquee whitespace-pre font-display text-sm font-extrabold">
           {marquee.repeat(6)}
@@ -287,7 +288,7 @@ export function Index() {
         <Checkout view={view} setView={setView} items={items} setItems={setItems} onAdd={add} />
       ) : (<>
 
-      <img src="/images/banner-prata.jpg?v=prata-banner-20261029" alt="Kingdom Robux prata" className="mx-auto block w-full max-w-6xl h-auto" />
+      <img src="https://i.postimg.cc/hts9B1YD/file-00000000e580820eab371198bfe0e5b8.png" alt="Kingdom Robux — banner de Natal" className="mx-auto block w-full max-w-6xl h-auto" />
 
       <main className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="font-display text-4xl font-extrabold text-gold-grad">Promoções</h2>
