@@ -394,7 +394,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
             amount: Number(total.toFixed(2)),
             product: lines.map(p => String(p.amount) + " Robux x" + String(items[p.amount])).join(", "),
             ttclid: new URLSearchParams(window.location.search).get("ttclid") || "",
-            ttp: (document.cookie.match(/(?:^|;\\s*)_ttp=([^;]+)/) || [])[1] || "",
+            ttp: (document.cookie.match(/(?:^|;\s*)_ttp=([^;]+)/) || [])[1] || "",
             pageUrl: window.location.href,
             referrer: document.referrer
           }
