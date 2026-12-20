@@ -1,0 +1,214 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import {
+  API_BASE,
+  firstValueDeep,
+  getApiKey,
+  readBody,
+  send
+} from "./common.js";
+
+const APPROVED = new Set(["APPROVED", "PAID", "COMPLETED", "CONFIRMED", "SUCCESS", "SUCCEEDED"]);
+
+function safeEqual(a, b) {
+  const left = Buffer.from(String(a || ""));
+  const right = Buffer.from(String(b || ""));
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+function parseMetadata(value) {
+  if (!value) return {};
+  if (typeof value === "object" && !Array.isArray(value)) return value;
+  if (typeof value !== "string") return {};
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function asMoney(value) {
+  const amount = Number(String(value ?? "").replace(",", "."));
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  // A TrustPag recebe amount em centavos; a API de eventos recebe BRL.
+  return amount >= 500 ? Number((amount / 100).toFixed(2)) : Number(amount.toFixed(2));
+}
+
+function hashEmail(value) {
+  const email = String(value || "").trim().toLowerCase();
+  return email ? createHash("sha256").update(email).digest("hex") : "";
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return send(res, req.method === "GET" ? 200 : 405, {
+      success: req.method === "GET",
+      message: req.method === "GET" ? "TrustPag webhook ativo." : "Método não permitido."
+    });
+  }
+
+  const secret = String(process.env.TRUSTPAG_WEBHOOK_SECRET || "");
+  const body = readBody(req);
+  const suppliedSecret =
+    req.query?.secret ||
+    req.headers?.["x-webhook-secret"] ||
+    req.headers?.["x-trustpag-secret"] ||
+    body.secret ||
+    "";
+
+  if (!secret) {
+    console.error("TrustPag webhook: TRUSTPAG_WEBHOOK_SECRET não configurado.");
+    return send(res, 500, { success: false, message: "Webhook não configurado." });
+  }
+  if (!safeEqual(secret, suppliedSecret)) {
+    return send(res, 401, { success: false, message: "Webhook não autorizado." });
+  }
+
+  const paymentId = String(firstValueDeep(body, [
+    "paymentId", "payment_id", "transactionId", "transaction_id",
+    "chargeId", "charge_id", "id"
+  ]) || "").trim();
+
+  if (!paymentId) {
+    return send(res, 400, { success: false, message: "ID da cobrança ausente." });
+  }
+
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    return send(res, 500, { success: false, message: "TrustPag API key não configurada." });
+  }
+
+  try {
+    // Nunca confiamos no status enviado pelo webhook: consultamos a cobrança na TrustPag.
+    const providerResponse = await fetch(
+      API_BASE + "/pix/charges/" + encodeURIComponent(paymentId),
+      {
+        method: "GET",
+        redirect: "manual",
+        headers: { Authorization: "Bearer " + apiKey, Accept: "application/json" },
+        cache: "no-store"
+      }
+    );
+
+    const raw = await providerResponse.text();
+    let verified = {};
+    try { verified = raw ? JSON.parse(raw) : {}; }
+    catch { verified = {}; }
+
+    if (!providerResponse.ok || verified.success === false || verified.error) {
+      console.error("TrustPag webhook: falha ao validar cobrança.", {
+        paymentId,
+        responseStatus: providerResponse.status
+      });
+      return send(res, 502, { success: false, message: "Não foi possível validar a cobrança na TrustPag." });
+    }
+
+    const status = String(firstValueDeep(verified, [
+      "status", "paymentStatus", "payment_status", "state"
+    ]) || "").toUpperCase();
+
+    if (!APPROVED.has(status)) {
+      return send(res, 200, { success: true, ignored: true, status: status || "UNKNOWN" });
+    }
+
+    const accessToken = String(process.env.TIKTOK_ACCESS_TOKEN || "").trim();
+    const pixelId = String(process.env.TIKTOK_PIXEL_ID || "DCIQ0OJC77U3A586CD00").trim();
+    if (!accessToken) {
+      console.error("TikTok Purchase: TIKTOK_ACCESS_TOKEN não configurado.");
+      return send(res, 500, { success: false, message: "Token da Events API do TikTok não configurado." });
+    }
+
+    const verifiedMetadata = parseMetadata(firstValueDeep(verified, ["metadata"]));
+    const webhookMetadata = parseMetadata(firstValueDeep(body, ["metadata"]));
+    const metadata = { ...webhookMetadata, ...verifiedMetadata };
+    const email = String(
+      firstValueDeep(verified, ["email", "customerEmail", "customer_email"]) ||
+      metadata.email ||
+      metadata.buyerEmail ||
+      firstValueDeep(body, ["email", "customerEmail", "customer_email"]) ||
+      ""
+    ).trim().toLowerCase();
+
+    if (!email) {
+      console.error("TikTok Purchase: cobrança aprovada sem e-mail disponível.", { paymentId });
+      return send(res, 422, { success: false, message: "E-mail do comprador não encontrado na cobrança aprovada." });
+    }
+
+    const rawAmount = firstValueDeep(verified, ["amount", "value", "total"]);
+    const value = asMoney(rawAmount || metadata.amount);
+    if (!value) {
+      console.error("TikTok Purchase: valor ausente na cobrança aprovada.", { paymentId });
+      return send(res, 422, { success: false, message: "Valor da cobrança aprovada não encontrado." });
+    }
+
+    const ttclid = String(metadata.ttclid || "").trim();
+    const ttp = String(metadata.ttp || "").trim();
+    const pageUrl = String(metadata.pageUrl || metadata.page_url || "https://dynastiabux.vercel.app/").trim();
+    const referrer = String(metadata.referrer || "").trim();
+    const product = String(
+      metadata.product ||
+      firstValueDeep(verified, ["description", "productName", "product_name"]) ||
+      "Robux - DynastiaBux"
+    ).trim();
+
+    const user = { email: hashEmail(email) };
+    if (ttp) user.ttp = ttp;
+    const event = {
+      event: "Purchase",
+      event_time: Math.floor(Date.now() / 1000),
+      event_id: "dynastia_purchase_" + paymentId,
+      user,
+      properties: {
+        currency: "BRL",
+        value,
+        content_type: "product",
+        description: product
+      },
+      page: { url: pageUrl }
+    };
+    if (referrer) event.page.referrer = referrer;
+    if (ttclid) event.ad = { callback: ttclid };
+
+    const tiktokResponse = await fetch(
+      "https://business-api.tiktok.com/open_api/v1.3/event/track/",
+      {
+        method: "POST",
+        headers: {
+          "Access-Token": accessToken,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          event_source: "web",
+          event_source_id: pixelId,
+          data: [event]
+        }),
+        cache: "no-store"
+      }
+    );
+
+    const tiktokText = await tiktokResponse.text();
+    let tiktokData = {};
+    try { tiktokData = tiktokText ? JSON.parse(tiktokText) : {}; }
+    catch { tiktokData = {}; }
+
+    if (!tiktokResponse.ok || Number(tiktokData.code) !== 0) {
+      console.error("TikTok Events API Purchase error.", {
+        paymentId,
+        responseStatus: tiktokResponse.status,
+        code: tiktokData.code,
+        message: tiktokData.message
+      });
+      return send(res, 502, { success: false, message: "TikTok não confirmou o recebimento do Purchase." });
+    }
+
+    return send(res, 200, {
+      success: true,
+      purchaseSent: true,
+      event: "Purchase",
+      eventId: event.event_id
+    });
+  } catch (error) {
+    console.error("TrustPag webhook processing failed.", error);
+    return send(res, 502, { success: false, message: "Falha ao processar webhook." });
+  }
+}
