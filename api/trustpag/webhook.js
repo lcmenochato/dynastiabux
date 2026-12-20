@@ -85,6 +85,11 @@ export default async function handler(req, res) {
     return send(res, 400, { success: false, message: "ID da cobrança ausente." });
   }
 
+  // A TrustPag usa evt_test para validar a entrega do webhook. Não é uma cobrança real.
+  if (paymentId.toLowerCase() === "evt_test") {
+    return send(res, 200, { success: true, test: true, message: "Webhook de teste recebido." });
+  }
+
   const apiKey = getApiKey();
   if (!apiKey) {
     return send(res, 500, { success: false, message: "TrustPag API key não configurada." });
