@@ -86,7 +86,16 @@ export default async function handler(req, res) {
   const callbackUrl = String(process.env.TRUSTPAG_CALLBACK_URL || "").trim();
   if (callbackUrl) payload.callbackUrl = callbackUrl;
   if (body.metadata !== undefined) {
-    payload.metadata = typeof body.metadata === "string" ? body.metadata : JSON.stringify(body.metadata);
+    let metadata = body.metadata;
+    if (typeof metadata === "string") {
+      try { metadata = JSON.parse(metadata); } catch { metadata = { note: metadata }; }
+    }
+    if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) metadata = {};
+    const forwardedIp = String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim();
+    const userAgent = String(req.headers?.["user-agent"] || "").trim();
+    if (forwardedIp && !metadata.ip) metadata.ip = forwardedIp;
+    if (userAgent && !metadata.userAgent) metadata.userAgent = userAgent;
+    payload.metadata = JSON.stringify(metadata);
   }
 
   try {
