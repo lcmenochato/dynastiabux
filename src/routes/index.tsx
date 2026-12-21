@@ -52,8 +52,7 @@ function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void 
         <img src="https://i.postimg.cc/YqXVCYZX/1797809225277.png" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover" />
       </div>
       <div className="space-y-1.5 p-3">
-        <h3 className="font-display text-base font-bold">{p.amount.toLocaleString("pt-BR")} ROBUX</h3>
-        {"bonus" in p && p.bonus && <div className="inline-flex rounded-full border border-red-500/70 bg-red-500/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-red-500">+ {p.bonus.toLocaleString("pt-BR")} ROBUX BÔNUS DE NATAL</div>}
+        <h3 className="font-display text-base font-bold leading-snug">{p.amount.toLocaleString("pt-BR")} ROBUX{"bonus" in p && p.bonus ? <> + {p.bonus.toLocaleString("pt-BR")} ROBUX <span className="text-red-500">BÔNUS DE NATAL</span></> : null}</h3>
         <div className="flex items-center gap-1 text-primary">
           {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />)}
           <span className="ml-1 text-sm text-muted-foreground">({40 + p.amount % 97})</span>
