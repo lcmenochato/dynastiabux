@@ -51,7 +51,7 @@ function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void 
         <img src={p.img} alt={`${p.amount} Robux`} width={1024} height={1536} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <img src="https://i.postimg.cc/YqXVCYZX/1797809225277.png" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover" />
       </div>
-      <div className="space-y-1.5 p-3">
+      <div className="flex flex-1 flex-col gap-1.5 p-3">
         <h3 className="font-display text-base font-bold leading-snug">{p.amount.toLocaleString("pt-BR")} ROBUX{"bonus" in p && p.bonus ? <> + {p.bonus.toLocaleString("pt-BR")} ROBUX <span className="text-red-500">BÔNUS DE NATAL</span></> : null}</h3>
         <div className="flex items-center gap-1 text-primary">
           {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />)}
@@ -68,11 +68,11 @@ function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void 
           )}
         </div>
         {soldOut ? (
-          <button disabled className="w-full cursor-not-allowed rounded-full bg-muted py-2.5 font-bold text-muted-foreground">
+          <button disabled className="mt-auto w-full cursor-not-allowed rounded-full bg-muted py-2.5 font-bold text-muted-foreground">
             Esgotado
           </button>
         ) : (
-          <button onClick={onAdd} className="w-full rounded-full bg-gold py-2.5 font-bold text-primary-foreground transition hover:brightness-110">
+          <button onClick={onAdd} className="mt-auto w-full rounded-full bg-gold py-2.5 font-bold text-primary-foreground transition hover:brightness-110">
             Comprar
           </button>
         )}
