@@ -33,26 +33,27 @@ export const Route = createFileRoute("/")({
 
 const products = [
   { amount: 700, price: 0, old: 0, img: "/images/robux-700.png?v=prata-esgotado-20261029", soldOut: true },
-  { amount: 1200, price: 19.9, old: 24, img: "/images/robux-1200.jpg?v=prata-20261029" },
+  { amount: 1200, bonus: 700, price: 19.9, old: 24, img: "/images/robux-1200.jpg?v=prata-20261029" },
   { amount: 1700, price: 24.9, old: 32, img: "/images/robux-1700.jpg?v=prata-20261029" },
   { amount: 2100, price: 29.9, old: 39, img: "/images/robux-2100.jpg?v=prata-20261029" },
-  { amount: 3600, price: 44.9, old: 59, img: "/images/robux-3600.jpg?v=prata-20261029" },
-  { amount: 4500, price: 59.9, old: 79, img: "/images/robux-4500.jpg?v=prata-20261029" },
-  { amount: 7000, price: 89.9, old: 119, img: "/images/robux-7000.jpg?v=prata-20261029" },
-  { amount: 10000, price: 119.9, old: 159, img: "/images/robux-10000.jpg?v=prata-20261029" },
+  { amount: 3600, bonus: 1000, price: 44.9, old: 59, img: "/images/robux-3600.jpg?v=prata-20261029" },
+  { amount: 4500, bonus: 1400, price: 59.9, old: 79, img: "/images/robux-4500.jpg?v=prata-20261029" },
+  { amount: 7000, bonus: 3000, price: 89.9, old: 119, img: "/images/robux-7000.jpg?v=prata-20261029" },
+  { amount: 10000, bonus: 5000, price: 119.9, old: 159, img: "/images/robux-10000.jpg?v=prata-20261029" },
 ];
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void }) {
   const soldOut = "soldOut" in p && p.soldOut;
   return (
-    <div className="w-48 sm:w-52 shrink-0 snap-start overflow-hidden rounded-3xl border border-border bg-card shadow-gold">
+    <div className={`w-48 sm:w-52 shrink-0 snap-start overflow-hidden rounded-3xl border bg-card shadow-gold ${p.bonus ? "border-2 border-red-500 shadow-[0_0_18px_rgba(239,68,68,0.35)]" : "border-border"}`}>
       <div className="relative aspect-[2/3] w-full overflow-hidden">
         <img src={p.img} alt={`${p.amount} Robux`} width={1024} height={1536} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <img src="https://i.postimg.cc/YqXVCYZX/1797809225277.png" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover" />
       </div>
       <div className="space-y-1.5 p-3">
         <h3 className="font-display text-base font-bold">{p.amount.toLocaleString("pt-BR")} ROBUX</h3>
+        {"bonus" in p && p.bonus && <div className="inline-flex rounded-full border border-red-500/70 bg-red-500/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-red-500">+ {p.bonus.toLocaleString("pt-BR")} ROBUX BÔNUS DE NATAL</div>}
         <div className="flex items-center gap-1 text-primary">
           {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />)}
           <span className="ml-1 text-sm text-muted-foreground">({40 + p.amount % 97})</span>
