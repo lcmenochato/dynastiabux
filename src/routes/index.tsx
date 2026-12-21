@@ -288,7 +288,11 @@ export function Index() {
         <Checkout view={view} setView={setView} items={items} setItems={setItems} onAdd={add} />
       ) : (<>
 
-      <img src="https://i.postimg.cc/hts9B1YD/file-00000000e580820eab371198bfe0e5b8.png" alt="Kingdom Robux — banner de Natal" className="mx-auto block h-[165px] w-full max-w-6xl object-cover object-center sm:h-[195px] lg:h-[240px]" />
+      <div className="banner-light-frame mx-auto w-full max-w-6xl">
+        <div className="banner-light-bar" aria-hidden="true"><span /></div>
+        <img src="https://i.postimg.cc/hts9B1YD/file-00000000e580820eab371198bfe0e5b8.png" alt="Kingdom Robux — banner de Natal" className="block h-[165px] w-full object-cover object-center sm:h-[195px] lg:h-[240px]" />
+        <div className="banner-light-bar" aria-hidden="true"><span /></div>
+      </div>
 
       <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
         <h2 className="font-display text-4xl font-extrabold text-gold-grad">Promoções</h2>
