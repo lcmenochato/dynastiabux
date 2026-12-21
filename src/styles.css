@@ -264,3 +264,39 @@ header {box-shadow:0 5px 24px rgba(220,220,224,.13)}
   .kingdom-snowfall { animation: none; }
 }
 
+/* Barras cinzas com pontos de luz em movimento ao redor do banner */
+.banner-light-frame {
+  position: relative;
+}
+.banner-light-bar {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #777b82 0%, #aeb2b8 48%, #686c73 100%);
+  box-shadow: 0 0 4px rgba(225, 229, 235, .25);
+}
+.banner-light-bar span {
+  position: absolute;
+  top: 0;
+  left: -72px;
+  width: 72px;
+  height: 4px;
+  background:
+    radial-gradient(circle at 8px 2px, #fff 0 1.5px, rgba(255,255,255,.45) 2px, transparent 4px),
+    radial-gradient(circle at 26px 2px, #f8fbff 0 1.5px, rgba(255,255,255,.4) 2px, transparent 4px),
+    radial-gradient(circle at 44px 2px, #fff 0 1.5px, rgba(255,255,255,.45) 2px, transparent 4px),
+    radial-gradient(circle at 62px 2px, #f8fbff 0 1.5px, rgba(255,255,255,.4) 2px, transparent 4px);
+  filter: drop-shadow(0 0 3px rgba(255,255,255,.95));
+  animation: banner-lights-travel 3.2s linear infinite;
+}
+.banner-light-bar:nth-child(3) span {
+  animation-delay: -1.6s;
+}
+@keyframes banner-lights-travel {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(100vw + 160px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner-light-bar span { animation: none; left: 50%; }
+}
