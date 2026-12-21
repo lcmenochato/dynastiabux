@@ -46,7 +46,7 @@ const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", curren
 function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void }) {
   const soldOut = "soldOut" in p && p.soldOut;
   return (
-    <div className={`w-48 sm:w-52 shrink-0 snap-start overflow-hidden rounded-3xl border bg-card shadow-gold ${p.bonus ? "border-2 border-red-500 ring-1 ring-red-400/70 shadow-[0_0_8px_rgba(239,68,68,0.75),0_0_22px_rgba(239,68,68,0.55),0_0_42px_rgba(239,68,68,0.28)]" : "border-border"}`}>
+    <div className={`relative w-48 sm:w-52 shrink-0 snap-start overflow-hidden rounded-3xl border bg-card shadow-gold ${p.bonus ? "border-2 border-red-500 ring-2 ring-red-500/80 shadow-[0_0_12px_3px_rgba(255,0,0,0.9),0_0_28px_8px_rgba(239,68,68,0.65),0_0_48px_12px_rgba(220,38,38,0.4)] after:pointer-events-none after:absolute after:inset-0 after:rounded-3xl after:border-2 after:border-red-400 after:shadow-[inset_0_0_14px_rgba(255,0,0,0.75),inset_0_0_30px_rgba(239,68,68,0.4)] after:content-['']" : "border-border"}`}>
       <div className="relative aspect-[2/3] w-full overflow-hidden">
         <img src={p.img} alt={`${p.amount} Robux`} width={1024} height={1536} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <img src="https://i.postimg.cc/YqXVCYZX/1797809225277.png" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover" />
