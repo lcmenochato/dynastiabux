@@ -288,7 +288,7 @@ export function Index() {
         <Checkout view={view} setView={setView} items={items} setItems={setItems} onAdd={add} />
       ) : (<>
 
-      <img src="https://i.postimg.cc/hts9B1YD/file-00000000e580820eab371198bfe0e5b8.png" alt="Kingdom Robux — banner de Natal" className="mx-auto block w-full max-w-6xl h-auto" />
+      <img src="https://i.postimg.cc/hts9B1YD/file-00000000e580820eab371198bfe0e5b8.png" alt="Kingdom Robux — banner de Natal" className="mx-auto block h-[280px] w-full max-w-6xl object-cover object-center sm:h-[340px] lg:h-[380px]" />
 
       <main className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="font-display text-4xl font-extrabold text-gold-grad">Promoções</h2>
