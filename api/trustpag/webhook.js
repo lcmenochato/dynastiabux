@@ -123,9 +123,17 @@ export default async function handler(req, res) {
     return send(res, 401, { success: false, message: "Webhook não autorizado." });
   }
 
-  const paymentId = extractChargeId(body);
   const eventId = String(firstValueDeep(body, ["eventId", "event_id"]) || (typeof body.id === "string" && /^evt[_-]/i.test(body.id) ? body.id : "")).trim();
   const eventType = String(firstValueDeep(body, ["event", "type", "eventType", "event_type"]) || "").trim().toLowerCase();
+
+  // A TrustPag test notification may contain only evt_test and no charge ID.
+  // Authenticate it above, then acknowledge it without querying a real charge.
+  const testId = String(firstValueDeep(body, ["id", "eventId", "event_id"]) || "").trim().toLowerCase();
+  if (testId === "evt_test" || eventId.toLowerCase() === "evt_test") {
+    return send(res, 200, { success: true, test: true, message: "Webhook de teste recebido." });
+  }
+
+  const paymentId = extractChargeId(body);
 
   if (!paymentId) {
     console.error("TrustPag webhook: ID da cobrança ausente no evento.", {
@@ -135,11 +143,6 @@ export default async function handler(req, res) {
       dataKeys: body.data && typeof body.data === "object" ? Object.keys(body.data).slice(0, 30) : []
     });
     return send(res, 400, { success: false, message: "ID da cobrança ausente no evento." });
-  }
-
-  // A TrustPag usa evt_test para validar a entrega do webhook. Não é uma cobrança real.
-  if (paymentId.toLowerCase() === "evt_test") {
-    return send(res, 200, { success: true, test: true, message: "Webhook de teste recebido." });
   }
 
   const apiKey = getApiKey();
