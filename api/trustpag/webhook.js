@@ -46,6 +46,53 @@ function asMoney(value, isCents = false) {
   return Number((isCents ? amount / 100 : amount).toFixed(2));
 }
 
+// O envelope do webhook pode ter id próprio (evt_...) e o ID da cobrança
+// dentro de data.object.id (pix_...). Nunca consultar a API com o ID do evento.
+function extractChargeId(body) {
+  const parseObject = (value) => {
+    if (typeof value === "string") {
+      try {
+        const parsed = JSON.parse(value);
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+      } catch { return null; }
+    }
+    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  };
+  const root = parseObject(body) || {};
+  const data = parseObject(root.data);
+  const dataObject = parseObject(data?.object);
+  const nested = [
+    dataObject,
+    parseObject(data?.charge),
+    parseObject(data?.payment),
+    data,
+    parseObject(root.charge),
+    parseObject(root.payment),
+    parseObject(root.object?.charge),
+    root
+  ].filter(Boolean);
+  const explicitKeys = [
+    "chargeId", "charge_id", "paymentId", "payment_id",
+    "transactionId", "transaction_id", "pixId", "pix_id"
+  ];
+  for (const source of nested) {
+    for (const key of explicitKeys) {
+      const value = source[key];
+      if (typeof value === "string" && value.trim() && !/^evt[_-]/i.test(value.trim())) {
+        return value.trim();
+      }
+    }
+  }
+  // Prefere IDs encontrados no objeto de cobrança/dados, não o id do envelope.
+  for (const source of nested) {
+    const value = source.id;
+    if (typeof value === "string" && value.trim() && !/^evt[_-]/i.test(value.trim())) {
+      return value.trim();
+    }
+  }
+  return "";
+}
+
 function hashEmail(value) {
   const email = String(value || "").trim().toLowerCase();
   return email ? createHash("sha256").update(email).digest("hex") : "";
@@ -76,13 +123,18 @@ export default async function handler(req, res) {
     return send(res, 401, { success: false, message: "Webhook não autorizado." });
   }
 
-  const paymentId = String(firstValueDeep(body, [
-    "paymentId", "payment_id", "transactionId", "transaction_id",
-    "chargeId", "charge_id", "externalId", "external_id", "reference", "id"
-  ]) || "").trim();
+  const paymentId = extractChargeId(body);
+  const eventId = String(firstValueDeep(body, ["eventId", "event_id"]) || (typeof body.id === "string" && /^evt[_-]/i.test(body.id) ? body.id : "")).trim();
+  const eventType = String(firstValueDeep(body, ["event", "type", "eventType", "event_type"]) || "").trim().toLowerCase();
 
   if (!paymentId) {
-    return send(res, 400, { success: false, message: "ID da cobrança ausente." });
+    console.error("TrustPag webhook: ID da cobrança ausente no evento.", {
+      eventId: eventId || null,
+      eventType: eventType || null,
+      rootKeys: Object.keys(body).slice(0, 30),
+      dataKeys: body.data && typeof body.data === "object" ? Object.keys(body.data).slice(0, 30) : []
+    });
+    return send(res, 400, { success: false, message: "ID da cobrança ausente no evento." });
   }
 
   // A TrustPag usa evt_test para validar a entrega do webhook. Não é uma cobrança real.
