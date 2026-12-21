@@ -263,3 +263,15 @@ header {box-shadow:0 5px 24px rgba(220,220,224,.13)}
 @media (prefers-reduced-motion: reduce) {
   .kingdom-snowfall { animation: none; }
 }
+
+
+/* Banner principal: aumenta a altura para preencher o espaço antes de Promoções */
+img[alt="Kingdom Robux — banner de Natal"] {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 50vw, 480px);
+  max-width: 72rem;
+  margin-inline: auto;
+  object-fit: cover;
+  object-position: center;
+}
