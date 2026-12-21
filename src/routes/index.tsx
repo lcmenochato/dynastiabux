@@ -33,9 +33,9 @@ export const Route = createFileRoute("/")({
 
 const products = [
   { amount: 700, price: 0, old: 0, img: "/images/robux-700.png?v=prata-esgotado-20261029", soldOut: true },
-  { amount: 1200, bonus: 700, price: 19.9, old: 24, img: "/images/robux-1200.jpg?v=prata-20261029" },
+  { amount: 1200, price: 19.9, old: 24, img: "/images/robux-1200.jpg?v=prata-20261029" },
   { amount: 1700, price: 24.9, old: 32, img: "/images/robux-1700.jpg?v=prata-20261029" },
-  { amount: 2100, price: 29.9, old: 39, img: "/images/robux-2100.jpg?v=prata-20261029" },
+  { amount: 2100, bonus: 700, price: 29.9, old: 39, img: "/images/robux-2100.jpg?v=prata-20261029" },
   { amount: 3600, bonus: 1000, price: 44.9, old: 59, img: "/images/robux-3600.jpg?v=prata-20261029" },
   { amount: 4500, bonus: 1400, price: 59.9, old: 79, img: "/images/robux-4500.jpg?v=prata-20261029" },
   { amount: 7000, bonus: 3000, price: 89.9, old: 119, img: "/images/robux-7000.jpg?v=prata-20261029" },
