@@ -365,13 +365,7 @@ export function Index() {
       </main>
       </>)}
 
-      <footer className="border-t-2 border-primary/60 px-6 py-12">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-3">
-          <Logo big />
-          <div>
-            <h4 className="font-bold tracking-widest text-primary">ATENDIMENTO AO CLIENTE</h4>
-            <p className="mt-4 flex items-center gap-2 text-muted-foreground"><Mail className="h-4 w-4" /> suporte@kingdomrobux.com</p>
-            <a href="https://discord.gg/KwD6GuqdEJ" target="_blank" rel="noopener noreferrer" aria-label="Entrar no servidor Discord da Kingdom" className="kingdom-discord-link mt-5 inline-flex items-center gap-3">
+      <div className="fixed bottom-5 right-5 z-50">            <a href="https://discord.gg/KwD6GuqdEJ" target="_blank" rel="noopener noreferrer" aria-label="Entrar no servidor Discord da Kingdom" className="kingdom-discord-link kingdom-discord-floating inline-flex items-center justify-center">
               <span className="kingdom-discord-pulse" aria-hidden="true">
                 <span className="kingdom-discord-ring kingdom-discord-ring-one" />
                 <span className="kingdom-discord-ring kingdom-discord-ring-two" />
@@ -382,8 +376,16 @@ export function Index() {
                   </svg>
                 </span>
               </span>
-              <span className="font-semibold text-foreground">Entre no nosso Discord</span>
-            </a>
+              <span className="kingdom-discord-tooltip">Entre no nosso Discord</span>
+            </a></div>
+
+      <footer className="border-t-2 border-primary/60 px-6 py-12">
+        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-3">
+          <Logo big />
+          <div>
+            <h4 className="font-bold tracking-widest text-primary">ATENDIMENTO AO CLIENTE</h4>
+            <p className="mt-4 flex items-center gap-2 text-muted-foreground"><Mail className="h-4 w-4" /> suporte@kingdomrobux.com</p>
+
           </div>
           <div>
             <h4 id="politicas-kingdom" className="font-bold tracking-widest text-primary">POLÍTICAS</h4>
