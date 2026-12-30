@@ -208,11 +208,11 @@ function DemoPurchasePopup() {
   const item = demoPurchases[current];
   if (!item) return null;
   return (
-    <aside aria-label="Notificação ilustrativa de compra" className={`pointer-events-none fixed bottom-5 left-3 z-40 w-[min(340px,calc(100vw-24px))] transition-all duration-1000 ease-in-out ${visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}>
-      <div className="flex items-center gap-3 rounded-2xl border border-slate-500/50 bg-[#111214]/95 p-3 text-white shadow-2xl backdrop-blur">
-        <img src={item.image} alt="" className="h-20 w-14 shrink-0 rounded-lg object-cover" />
+    <aside aria-label="Notificação ilustrativa de compra" className={`pointer-events-none fixed bottom-5 left-3 z-40 w-[min(280px,calc(100vw-24px))] transition-[opacity,transform] duration-500 ease-out ${visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
+      <div className="flex items-center gap-2 rounded-2xl border border-slate-500/50 bg-[#111214]/95 p-2 text-white shadow-2xl backdrop-blur">
+        <img src={item.image} alt="" className="h-14 w-10 shrink-0 rounded-lg object-cover" />
         <div className="min-w-0">
-          <p className="mt-1 text-base font-bold">{item.name} comprou {item.amount.toLocaleString("pt-BR")} Robux</p>
+          <p className="mt-1 text-sm font-bold">{item.name} comprou {item.amount.toLocaleString("pt-BR")} Robux</p>
           
         </div>
       </div>
