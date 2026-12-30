@@ -391,7 +391,7 @@ export function Index() {
                   </svg>
                 </span>
               </span>
-              <span className="kingdom-discord-tooltip">Entre no nosso Discord</span>
+              
             </a></div>
 
       <footer className="border-t-2 border-primary/60 px-6 py-12">
