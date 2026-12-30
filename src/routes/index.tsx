@@ -68,8 +68,23 @@ function Reveal({ children, className = "" }: { children: import("react").ReactN
 
 function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void }) {
   const soldOut = "soldOut" in p && p.soldOut;
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [scrollOpacity, setScrollOpacity] = useState(0.35);
+  useEffect(() => {
+    const node = cardRef.current;
+    if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      setScrollOpacity(1);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setScrollOpacity(0.35 + entry.intersectionRatio * 0.65);
+    }, { threshold: [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1] });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className={`relative flex flex-col w-48 sm:w-52 shrink-0 snap-start overflow-hidden rounded-3xl border bg-card shadow-gold ${p.bonus ? "border-2 border-red-500 ring-2 ring-red-500/80 shadow-[0_0_12px_3px_rgba(255,0,0,0.9),0_0_28px_8px_rgba(239,68,68,0.65),0_0_48px_12px_rgba(220,38,38,0.4)] after:pointer-events-none after:absolute after:inset-0 after:rounded-3xl after:border-2 after:border-red-400 after:shadow-[inset_0_0_14px_rgba(255,0,0,0.75),inset_0_0_30px_rgba(239,68,68,0.4)] after:content-['']" : "border-border"}`}>
+    <div ref={cardRef} style={{ opacity: scrollOpacity, transition: "opacity 180ms ease-out" }} className={`relative flex flex-col w-48 sm:w-52 shrink-0 snap-start overflow-hidden rounded-3xl border bg-card shadow-gold ${p.bonus ? "border-2 border-red-500 ring-2 ring-red-500/80 shadow-[0_0_12px_3px_rgba(255,0,0,0.9),0_0_28px_8px_rgba(239,68,68,0.65),0_0_48px_12px_rgba(220,38,38,0.4)] after:pointer-events-none after:absolute after:inset-0 after:rounded-3xl after:border-2 after:border-red-400 after:shadow-[inset_0_0_14px_rgba(255,0,0,0.75),inset_0_0_30px_rgba(239,68,68,0.4)] after:content-['']" : "border-border"}`}>
       <div className="relative aspect-[2/3] w-full overflow-hidden">
         <img src={p.img} alt={`${p.amount} Robux`} width={1024} height={1536} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <img src="https://i.postimg.cc/YqXVCYZX/1797809225277.png" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover" />
