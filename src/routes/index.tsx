@@ -68,27 +68,15 @@ function Reveal({ children, className = "" }: { children: import("react").ReactN
 
 function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void }) {
   const soldOut = "soldOut" in p && p.soldOut;
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [scrollOpacity, setScrollOpacity] = useState(0.18);
-  const [scrollScale, setScrollScale] = useState(0.94);
-  useEffect(() => {
-    const node = cardRef.current;
-    if (!node) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
-      setScrollOpacity(1);
-      setScrollScale(1);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      const visibility = Math.min(1, Math.max(0, entry.intersectionRatio));
-      setScrollOpacity(0.18 + visibility * 0.82);
-      setScrollScale(0.94 + visibility * 0.06);
-    }, { threshold: Array.from({ length: 21 }, (_, index) => index / 20) });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
   return (
-    <div ref={cardRef} style={{ opacity: scrollOpacity, transform: `scale(${scrollScale})`, transition: "opacity 360ms ease, transform 360ms ease" }} className="relative flex flex-col w-60 sm:w-64 md:w-72 shrink-0 snap-start overflow-hidden rounded-3xl border border-border bg-card shadow-gold">
+    <div
+      onClick={soldOut ? undefined : onAdd}
+      onKeyDown={soldOut ? undefined : (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onAdd(); } }}
+      role={soldOut ? undefined : "button"}
+      tabIndex={soldOut ? undefined : 0}
+      aria-label={soldOut ? undefined : `Comprar ${p.amount.toLocaleString("pt-BR")} Robux`}
+      className={`relative flex flex-col w-60 sm:w-64 md:w-72 shrink-0 snap-start overflow-hidden rounded-3xl border border-border bg-card shadow-gold ${soldOut ? "" : "cursor-pointer transition-shadow hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"}`}
+    >
       <div className="relative aspect-[2/3] w-full overflow-hidden">
         <img src={p.img} alt={`${p.amount} Robux`} width={1024} height={1536} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <img src="https://i.postimg.cc/YqXVCYZX/1797809225277.png" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover" />
@@ -109,15 +97,6 @@ function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void 
             </>
           )}
         </div>
-        {soldOut ? (
-          <button disabled className="mt-auto w-full cursor-not-allowed rounded-full bg-muted py-2.5 font-bold text-muted-foreground">
-            Esgotado
-          </button>
-        ) : (
-          <button onClick={onAdd} className="mt-auto w-full rounded-full bg-gold py-2.5 font-bold text-primary-foreground transition hover:brightness-110">
-            Comprar
-          </button>
-        )}
       </div>
     </div>
   );
