@@ -378,9 +378,9 @@ export function Index() {
 
       <footer className="border-t-2 border-primary/60 px-6 py-12">
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-3">
-          <div className="flex flex-wrap items-center justify-center gap-5 md:justify-start">
-            <img src="https://i.postimg.cc/Sj0DPhFS/ra1000.webp" alt="Selo RA1000" loading="lazy" className="h-auto max-h-24 w-auto max-w-[46%] object-contain" />
-            <img src="https://i.postimg.cc/Sj0DPhFQ/selo-(2).png" alt="Selo de segurança" loading="lazy" className="h-auto max-h-24 w-auto max-w-[46%] object-contain" />
+          <div className="flex flex-col items-center gap-3 md:items-start">
+            <img src="https://i.postimg.cc/Sj0DPhFQ/selo-(2).png" alt="Selo de segurança" loading="lazy" className="h-auto max-h-40 w-auto max-w-[90%] object-contain" />
+            <img src="https://i.postimg.cc/Sj0DPhFS/ra1000.webp" alt="Selo RA1000" loading="lazy" className="h-auto max-h-24 w-auto max-w-[75%] object-contain" />
           </div>
           <div>
             <h4 className="font-bold tracking-widest text-primary">ATENDIMENTO AO CLIENTE</h4>
