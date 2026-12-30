@@ -185,6 +185,59 @@ const demoPurchases = [
   { name: "fabiogstz90", amount: 1700, image: "/images/robux-1700.jpg?v=prata-20261029" },
   { name: "arrogantchi73", amount: 3600, image: "/images/robux-3600.jpg?v=prata-20261029" },
 ];
+function ReviewCarousel() {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let frame = 0;
+    let previous = 0;
+    const animate = (now: number) => {
+      if (previous) {
+        viewport.scrollLeft += Math.min(now - previous, 40) * 0.035;
+        const loopWidth = track.scrollWidth / 2;
+        if (loopWidth > 0 && viewport.scrollLeft >= loopWidth) {
+          viewport.scrollLeft -= loopWidth;
+        }
+      }
+      previous = now;
+      frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return (
+    <div
+      ref={viewportRef}
+      aria-label="Avaliações de clientes"
+      className="pointer-events-none -mx-4 mt-8 overflow-hidden px-4 pb-4"
+      style={{ maskImage: "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)" }}
+    >
+      <div ref={trackRef} className="flex w-max gap-5">
+        {[0, 1].map((copy) => (
+          <div key={copy} className="flex shrink-0 gap-5">
+            {reviews.map((r) => (
+              <div key={r.name} className="min-h-56 w-72 shrink-0 rounded-3xl border border-border bg-card p-6 opacity-95 shadow-gold">
+                <div className="flex items-center justify-between">
+                  <p className="font-display text-lg font-bold">{r.name}</p>
+                  <div className="flex text-primary">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />)}</div>
+                </div>
+                <p className="mt-4 leading-relaxed text-muted-foreground">{r.text}</p>
+                {r.img && <img src={r.img} alt={`Robux recebidos por ${r.name}`} loading="lazy" className="mt-4 aspect-[4/3] w-full rounded-2xl border border-border object-cover" />}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function DemoPurchasePopup() {
   const [current, setCurrent] = useState(-1);
   const [visible, setVisible] = useState(false);
@@ -339,18 +392,7 @@ export function Index() {
         <Reveal><section className="mt-20">
           <h2 className="font-display text-4xl font-extrabold text-gold-grad">Últimas avaliações</h2>
           <div className="mt-2 h-1 w-48 rounded-full bg-gold" />
-          <div className="-mx-4 mt-8 flex snap-x gap-5 overflow-x-auto px-4 pb-4">
-            {reviews.map((r) => (
-              <div key={r.name} className="min-h-56 w-72 shrink-0 snap-start rounded-3xl border border-border bg-card p-6 shadow-gold">
-                <div className="flex items-center justify-between">
-                  <p className="font-display text-lg font-bold">{r.name}</p>
-                  <div className="flex text-primary">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />)}</div>
-                </div>
-                <p className="mt-4 leading-relaxed text-muted-foreground">{r.text}</p>
-                {r.img && <img src={r.img} alt={`Robux recebidos por ${r.name}`} loading="lazy" className="mt-4 aspect-[4/3] w-full rounded-2xl border border-border object-cover" />}
-              </div>
-            ))}
-          </div>
+          <ReviewCarousel />
         </section></Reveal>
 
         <Reveal><section className="mt-20">
