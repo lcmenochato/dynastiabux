@@ -536,7 +536,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
       </div>
       <div className={card}>
         <h2 className="flex items-center gap-3 font-display text-2xl font-extrabold"><Lock className="h-6 w-6" /> Seus Produtos ({lines.length})</h2>
-        <div className="mt-4 flex justify-center"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-cyan-400 via-cyan-300 to-cyan-500 px-5 py-2 text-center font-display text-sm font-black uppercase tracking-wide text-zinc-950 shadow-lg shadow-cyan-500/20">✦ ENTREGA AUTOMÁTICA ✦</span></div>
+        <div className="mt-4 flex justify-center"><img src="https://i.postimg.cc/TY6p1Nvw/entrega.gif" alt="Entrega automática" className="h-auto w-full max-w-[440px] object-contain" /></div>
         {lines.length === 0 && <p className="mt-4 text-muted-foreground">Seu carrinho está vazio.</p>}
         {lines.map((p) => (
           <div key={p.amount} className="mt-4 flex items-center gap-3 rounded-2xl border border-border bg-muted p-3">
