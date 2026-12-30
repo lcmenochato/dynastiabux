@@ -43,7 +43,7 @@ const products = [
 ];
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function Reveal({ children, className = "" }: { children: import("react").ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
   useEffect(() => {
@@ -361,7 +361,7 @@ export function Index() {
           <div className="mx-auto mt-8 max-w-3xl space-y-5">
             {faqs.map((f) => <Faq key={f.q} {...f} />)}
           </div>
-        </section>
+        </section></Reveal>
       </main>
       </>)}
 
