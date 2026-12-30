@@ -350,3 +350,23 @@ header {box-shadow:0 5px 24px rgba(220,220,224,.13)}
 @media (prefers-reduced-motion: reduce) {
   .kingdom-discord-ring { animation: none; opacity: .28; transform: scale(1.25); }
 }
+
+/* Entrada suave das seções conforme aparecem na tela */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity .48s ease, transform .48s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
