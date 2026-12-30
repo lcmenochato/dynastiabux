@@ -43,6 +43,29 @@ const products = [
 ];
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      setShown(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setShown(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "0px 0px 100px 0px", threshold: 0.05 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} className={`scroll-reveal ${shown ? "is-visible" : ""} ${className}`}>{children}</div>;
+}
+
+
 function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void }) {
   const soldOut = "soldOut" in p && p.soldOut;
   return (
@@ -302,7 +325,7 @@ export function Index() {
           {list.length === 0 && <p className="text-muted-foreground">Nenhum produto encontrado.</p>}
         </div>
 
-        <section className="mt-16 text-center">
+        <Reveal><section className="mt-16 text-center">
           <h2 className="font-display text-3xl font-extrabold">
             Somos quase <span className="text-gold-grad">200 mil seguidores</span>
           </h2>
@@ -313,9 +336,9 @@ export function Index() {
           <div className="mx-auto mt-8 max-w-md overflow-hidden rounded-2xl border-2 border-primary">
             <img src="https://i.postimg.cc/DZpq2P56/file-000000007ec0820e8028a62b890adbbb.png" alt="Perfil Kingdom Robux" className="block h-auto w-full" loading="lazy" />
           </div>
-        </section>
+        </section></Reveal>
 
-        <section className="mt-20">
+        <Reveal><section className="mt-20">
           <h2 className="font-display text-4xl font-extrabold text-gold-grad">Últimas avaliações</h2>
           <div className="mt-2 h-1 w-48 rounded-full bg-gold" />
           <div className="-mx-4 mt-8 flex snap-x gap-5 overflow-x-auto px-4 pb-4">
@@ -330,9 +353,9 @@ export function Index() {
               </div>
             ))}
           </div>
-        </section>
+        </section></Reveal>
 
-        <section className="mt-20">
+        <Reveal><section className="mt-20">
           <h2 className="text-center font-display text-5xl font-extrabold text-gold-grad">Perguntas Frequentes</h2>
           <div className="mx-auto mt-3 h-1 w-64 rounded-full bg-gold" />
           <div className="mx-auto mt-8 max-w-3xl space-y-5">
