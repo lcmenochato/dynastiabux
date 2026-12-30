@@ -348,7 +348,19 @@ export function Index() {
           <div>
             <h4 className="font-bold tracking-widest text-primary">ATENDIMENTO AO CLIENTE</h4>
             <p className="mt-4 flex items-center gap-2 text-muted-foreground"><Mail className="h-4 w-4" /> suporte@kingdomrobux.com</p>
-            <p className="mt-3 flex items-center gap-2 text-muted-foreground"><MessageCircle className="h-4 w-4" /> Discord</p>
+            <a href="https://discord.gg/KwD6GuqdEJ" target="_blank" rel="noopener noreferrer" aria-label="Entrar no servidor Discord da Kingdom" className="kingdom-discord-link mt-5 inline-flex items-center gap-3">
+              <span className="kingdom-discord-pulse" aria-hidden="true">
+                <span className="kingdom-discord-ring kingdom-discord-ring-one" />
+                <span className="kingdom-discord-ring kingdom-discord-ring-two" />
+                <span className="kingdom-discord-ring kingdom-discord-ring-three" />
+                <span className="kingdom-discord-orb">
+                  <svg viewBox="0 0 127.14 96.36" role="img" aria-label="Discord" className="h-7 w-7" fill="currentColor">
+                    <path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.95 97.68 97.68 0 0 0-29.1 0A72.37 72.37 0 0 0 45.65 0a105.89 105.89 0 0 0-26.25 8.09C2.78 32.65-1.71 56.6.54 80.2a105.73 105.73 0 0 0 32.12 16.16 77.7 77.7 0 0 0 6.89-11.16 68.42 68.42 0 0 1-10.85-5.18c.91-.67 1.8-1.37 2.66-2.08 20.91 9.78 43.59 9.78 64.25 0 .87.71 1.76 1.41 2.67 2.08a68.68 68.68 0 0 1-10.87 5.19 77.1 77.1 0 0 0 6.89 11.15A105.25 105.25 0 0 0 126.52 80.2c2.64-27.36-4.52-51.09-18.82-72.13ZM42.45 65.69c-6.27 0-11.43-5.76-11.43-12.82s5.05-12.82 11.43-12.82 11.54 5.81 11.43 12.82c0 7.06-5.05 12.82-11.43 12.82Zm42.24 0c-6.27 0-11.43-5.76-11.43-12.82s5.05-12.82 11.43-12.82 11.54 5.81 11.43 12.82c0 7.06-5.05 12.82-11.43 12.82Z" />
+                  </svg>
+                </span>
+              </span>
+              <span className="font-semibold text-foreground">Entre no nosso Discord</span>
+            </a>
           </div>
           <div>
             <h4 id="politicas-kingdom" className="font-bold tracking-widest text-primary">POLÍTICAS</h4>
