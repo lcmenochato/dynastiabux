@@ -178,13 +178,6 @@ function SupportPage() {
   );
 }
 
-const demoPurchases = [
-  { name: "itz_aninhaxy", amount: 4500, image: "/images/robux-4500.jpg?v=prata-20261029" },
-  { name: "XxDark_tgs", amount: 2100, image: "/images/robux-2100.jpg?v=prata-20261029" },
-  { name: "gabiigamer_", amount: 1200, image: "/images/robux-1200.jpg?v=prata-20261029" },
-  { name: "fabiogstz90", amount: 1700, image: "/images/robux-1700.jpg?v=prata-20261029" },
-  { name: "arrogantchi73", amount: 3600, image: "/images/robux-3600.jpg?v=prata-20261029" },
-];
 function ReviewCarousel() {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -235,41 +228,6 @@ function ReviewCarousel() {
         ))}
       </div>
     </div>
-  );
-}
-
-function DemoPurchasePopup() {
-  const [current, setCurrent] = useState(-1);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let position = 0;
-    let hideTimer: ReturnType<typeof setTimeout> | undefined;
-    const show = () => {
-      setCurrent(position % demoPurchases.length);
-      position += 1;
-      setVisible(true);
-      hideTimer = setTimeout(() => setVisible(false), 5000);
-    };
-    let interval: ReturnType<typeof setInterval> | undefined;
-    const first = setTimeout(() => {
-      show();
-      interval = setInterval(show, 10000);
-    }, 5000);
-    return () => { clearTimeout(first); if (interval) clearInterval(interval); if (hideTimer) clearTimeout(hideTimer); };
-  }, []);
-  const item = demoPurchases[current];
-  if (!item) return null;
-  return (
-    <aside aria-label="Notificação ilustrativa de compra" className={`pointer-events-none fixed bottom-5 left-3 z-40 w-[min(280px,calc(100vw-24px))] transition-[opacity,transform] duration-500 ease-out ${visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
-      <div className="flex items-center gap-2 rounded-2xl border border-slate-500/50 bg-[#111214]/95 p-2 text-white shadow-2xl backdrop-blur">
-        <img src={item.image} alt="" className="h-14 w-10 shrink-0 rounded-lg object-cover" />
-        <div className="min-w-0">
-          <p className="mt-1 text-sm font-bold">{item.name} comprou {item.amount.toLocaleString("pt-BR")} Robux</p>
-          
-        </div>
-      </div>
-    </aside>
   );
 }
 
@@ -326,7 +284,6 @@ export function Index() {
   return (
     <div className="min-h-screen bg-kingdom font-sans">
       
-      {view === "home" && <DemoPurchasePopup />}
       <div className="kingdom-snowfall" aria-hidden="true" />
       <div className="overflow-hidden bg-gold py-2 text-primary-foreground">
         <div className="flex w-max animate-marquee whitespace-pre font-display text-sm font-extrabold">
@@ -421,7 +378,10 @@ export function Index() {
 
       <footer className="border-t-2 border-primary/60 px-6 py-12">
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-3">
-          <Logo big />
+          <div className="flex flex-wrap items-center justify-center gap-5 md:justify-start">
+            <img src="https://i.postimg.cc/Sj0DPhFS/ra1000.webp" alt="Selo RA1000" loading="lazy" className="h-auto max-h-24 w-auto max-w-[46%] object-contain" />
+            <img src="https://i.postimg.cc/Sj0DPhFQ/selo-(2).png" alt="Selo de segurança" loading="lazy" className="h-auto max-h-24 w-auto max-w-[46%] object-contain" />
+          </div>
           <div>
             <h4 className="font-bold tracking-widest text-primary">ATENDIMENTO AO CLIENTE</h4>
             <p className="mt-4 flex items-center gap-2 text-muted-foreground"><Mail className="h-4 w-4" /> suporte@kingdomrobux.com</p>
