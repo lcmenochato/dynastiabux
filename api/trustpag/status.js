@@ -7,7 +7,7 @@ export default async function handler(req, res) {
 
   const apiKey = getApiKey();
   if (!apiKey) {
-    return send(res, 500, { success: false, message: "Configure TRUSTPAG_API_KEY na Vercel com a chave da SummitPay." });
+    return send(res, 500, { success: false, message: "Configure SUMMITPAY_API_KEY na Vercel com a chave da SummitPay." });
   }
 
   const body = req.method === "POST" ? readBody(req) : {};
