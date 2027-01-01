@@ -1,12 +1,20 @@
 import {
   API_BASE,
-  amountInCents,
-  firstValueDeep,
+  amountInBRL,
   getApiKey,
   readBody,
   send,
   makeExternalId
 } from "./common.js";
+
+function readCustomerConfig() {
+  const raw = String(process.env.TRUSTPAG_CUSTOMER_DATA || "");
+  const fields = Object.fromEntries(raw.split(";").map((part) => {
+    const index = part.indexOf("=");
+    return index < 0 ? ["", ""] : [part.slice(0, index).trim().toUpperCase(), part.slice(index + 1).trim()];
+  }).filter(([key]) => key));
+  return fields;
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -15,168 +23,110 @@ export default async function handler(req, res) {
 
   const apiKey = getApiKey();
   if (!apiKey) {
-    return send(res, 500, { success: false, message: "Configure TRUSTPAG_API_KEY na Vercel." });
+    return send(res, 500, { success: false, message: "Configure TRUSTPAG_API_KEY na Vercel com a chave da SummitPay." });
   }
 
   const body = readBody(req);
-  const amount = amountInCents(body.amount);
-  const customerData = String(process.env.TRUSTPAG_CUSTOMER_DATA || "");
-  const fields = Object.fromEntries(customerData.split(";").map((part) => {
-    const index = part.indexOf("=");
-    return index < 0 ? ["", ""] : [part.slice(0, index).trim().toUpperCase(), part.slice(index + 1).trim()];
-  }).filter(([key]) => key));
+  const amount = amountInBRL(body.amount);
+  const config = readCustomerConfig();
+  const clientFromBody = body.client && typeof body.client === "object" ? body.client : {};
+  const customerFromBody = body.customer && typeof body.customer === "object" ? body.customer : {};
 
-  // O checkout solicita somente o usuário Roblox e o e-mail.
-  // O CPF/CNPJ é fornecido exclusivamente pela configuração privada da Vercel.
-  const username = String(body.username || body.robloxUsername || "").trim();
+  // Mantém as variáveis já existentes na Vercel e aceita os dados do comprador
+  // quando o mecanismo atual os disponibilizar no corpo da requisição.
+  const name = String(
+    clientFromBody.name || customerFromBody.name || body.customerName ||
+    process.env.TRUSTPAG_CUSTOMER_NAME || config.NAME || ""
+  ).trim();
   const document = String(
-    process.env.TRUSTPAG_CPF ||
-    process.env.TRUSTPAG_CUSTOMER_CPF ||
-    fields.CPF ||
-    ""
-  ).replace(/\D/g, "");
-  const customerName = String(process.env.TRUSTPAG_CUSTOMER_NAME || fields.NAME || "").trim();
-  const customerPhone = String(process.env.TRUSTPAG_CUSTOMER_PHONE || fields.PHONE || "").replace(/\D/g, "");
-  const email = String(body.email || "").trim().toLowerCase();
+    clientFromBody.document || customerFromBody.document || body.document ||
+    process.env.TRUSTPAG_CPF || process.env.TRUSTPAG_CUSTOMER_CPF || config.CPF || ""
+  ).replace(/\\D/g, "");
+  const email = String(
+    clientFromBody.email || customerFromBody.email || body.email || ""
+  ).trim().toLowerCase();
+  const phone = String(
+    clientFromBody.phone || customerFromBody.phone ||
+    process.env.TRUSTPAG_CUSTOMER_PHONE || config.PHONE || ""
+  ).replace(/\\D/g, "");
 
-  if (!Number.isSafeInteger(amount) || amount < 100) {
-    return send(res, 400, { success: false, message: "Valor inválido. O mínimo da TrustPag é R$ 1,00." });
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return send(res, 400, { success: false, message: "Valor inválido para gerar o Pix." });
   }
-  if (!username) {
-    return send(res, 400, { success: false, message: "Informe seu nome de usuário do Roblox." });
-  }
-  if (!customerName) {
-    return send(res, 500, {
+  if (!name || ![11, 14].includes(document.length) || !/^\\S+@\\S+\\.\\S+$/.test(email)) {
+    return send(res, 400, {
       success: false,
-      message: "Configure TRUSTPAG_CUSTOMER_NAME na Vercel com o nome completo do pagador."
-    });
-  }
-  if (!/^\S+@\S+\.\S+$/.test(email)) {
-    return send(res, 400, { success: false, message: "Informe um e-mail válido." });
-  }
-  if (![11, 14].includes(document.length)) {
-    return send(res, 500, {
-      success: false,
-      message: "Configure TRUSTPAG_CPF na Vercel com o CPF ou CNPJ usado para as cobranças."
-    });
-  }
-  if (customerPhone.length < 10 || customerPhone.length > 13) {
-    return send(res, 500, {
-      success: false,
-      message: "Configure TRUSTPAG_CUSTOMER_PHONE na Vercel com um telefone válido."
+      message: "Não foi possível obter os dados reais do pagador. Confira o nome, CPF/CNPJ e e-mail enviados à API."
     });
   }
 
-  const externalId = String(
-    body.externalId ||
-    body.external_id ||
-    body.orderId ||
-    body.reference ||
-    req.headers?.["idempotency-key"] ||
-    makeExternalId()
-  ).slice(0, 120);
+  const externalReference = String(
+    body.external_reference || body.externalId || body.external_id ||
+    body.orderId || body.reference || makeExternalId()
+  ).slice(0, 64);
 
+  const notificationUrl = String(process.env.TRUSTPAG_CALLBACK_URL || "").trim();
   const payload = {
+    "api-key": apiKey,
     amount,
-    externalId,
-    description: String(body.description || body.product || "Compra de Robux - DynastiaBux").slice(0, 140),
-    customer: { name: customerName, document, email, phone: customerPhone }
+    method: "pix",
+    external_reference: externalReference,
+    client: { name, document, email }
   };
-
-  const callbackUrl = String(process.env.TRUSTPAG_CALLBACK_URL || "").trim();
-  if (callbackUrl) payload.callbackUrl = callbackUrl;
-  if (body.metadata !== undefined) {
-    let metadata = body.metadata;
-    if (typeof metadata === "string") {
-      try { metadata = JSON.parse(metadata); } catch { metadata = { note: metadata }; }
-    }
-    if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) metadata = {};
-    const forwardedIp = String(req.headers?.["x-forwarded-for"] || "").split(",")[0].trim();
-    const userAgent = String(req.headers?.["user-agent"] || "").trim();
-    if (forwardedIp && !metadata.ip) metadata.ip = forwardedIp;
-    if (userAgent && !metadata.userAgent) metadata.userAgent = userAgent;
-    payload.metadata = JSON.stringify(metadata);
-  }
+  if (phone) payload.client.phone = phone;
+  if (notificationUrl) payload.notification_url = notificationUrl;
 
   try {
-    const upstream = await fetch(API_BASE + "/pix/charges", {
+    const upstream = await fetch(API_BASE + "/v1/gateway/", {
       method: "POST",
-      redirect: "manual",
       headers: {
-        Authorization: "Bearer " + apiKey,
         "Content-Type": "application/json",
         Accept: "application/json",
-        "Idempotency-Key": externalId
+        "X-API-Key": apiKey,
+        "Idempotency-Key": externalReference
       },
       body: JSON.stringify(payload),
       cache: "no-store"
     });
 
-    const responseText = await upstream.text();
+    const raw = await upstream.text();
     let data = {};
-    try { data = responseText ? JSON.parse(responseText) : {}; } catch {
-      data = { message: responseText.slice(0, 500) };
-    }
+    try { data = raw ? JSON.parse(raw) : {}; }
+    catch { data = { message: raw.slice(0, 500) }; }
 
-    const authDiagnostics = {
-      apiKeyPresent: Boolean(apiKey),
-      apiKeyLength: apiKey.length,
-      apiKeyHasBearerPrefixInEnv: /^Bearer\s/i.test(String(process.env.TRUSTPAG_API_KEY || "").trim()),
-      requestHost: new URL(API_BASE).host,
-      responseStatus: upstream.status,
-      redirected: upstream.status >= 300 && upstream.status < 400,
-      redirectLocationHost: (() => {
-        try {
-          const location = upstream.headers.get("location");
-          return location ? new URL(location, API_BASE).host : null;
-        } catch { return "unavailable"; }
-      })()
-    };
-
-    if (!upstream.ok || data.success === false || data.error) {
-      const providerError = data.message || data.error || "A TrustPag não conseguiu criar o Pix.";
-      const errorMessage = typeof providerError === "string"
-        ? providerError
-        : String(providerError.message || providerError.description || providerError.code || "A TrustPag não conseguiu processar a cobrança.");
-      console.error("TrustPag create charge error.", {
-        ...authDiagnostics,
-        providerError
+    const transactionId = data.idTransaction || data.transactionId || data.id;
+    const paymentCode = data.paymentCode || data.pix?.payment_code || data.pix?.paymentCode || "";
+    const qrBase64 = data.paymentCodeBase64 || data.qrCodeBase64 || data.qr_code_base64 || "";
+    if (!upstream.ok || !transactionId || !paymentCode) {
+      const providerMessage = data.message || data.error || "A SummitPay não conseguiu criar a cobrança Pix.";
+      console.error("SummitPay create charge error.", {
+        responseStatus: upstream.status,
+        code: data.code || null,
+        message: providerMessage
       });
       return send(res, upstream.status >= 400 ? upstream.status : 502, {
         success: false,
-        message: errorMessage,
-        providerCode: typeof providerError === "object" ? providerError.code || null : null
+        message: typeof providerMessage === "string" ? providerMessage : "Erro ao criar cobrança na SummitPay.",
+        providerCode: data.code || null
       });
     }
 
-    const id = firstValueDeep(data, ["id", "chargeId", "charge_id", "transactionId", "transaction_id"]);
-    const copyPaste = firstValueDeep(data, ["copyPaste", "copy_paste", "pixCopyPaste", "pix_copy_paste", "brcode", "brCode", "emv", "payload"]);
-    let qrCode = firstValueDeep(data, ["qrCodeBase64", "qr_code_base64", "qrCode", "qr_code", "qrCodeUrl", "qr_code_url"]);
-    if (qrCode && !/^data:image\//i.test(String(qrCode)) && !/^https?:\/\//i.test(String(qrCode))) {
-      qrCode = "data:image/png;base64," + String(qrCode);
-    }
-
-    if (!id || (!copyPaste && !qrCode)) {
-      console.error("TrustPag response missing expected Pix fields.", {
-        externalId,
-        responseKeys: Object.keys(data || {})
-      });
-      return send(res, 502, {
-        success: false,
-        message: "A TrustPag respondeu, mas não retornou o ID e os dados do Pix esperados."
-      });
+    let qrcodeUrl = String(qrBase64 || "");
+    if (qrcodeUrl && !/^data:image\\//i.test(qrcodeUrl) && !/^https?:\\/\\//i.test(qrcodeUrl)) {
+      qrcodeUrl = "data:image/png;base64," + qrcodeUrl;
     }
 
     return send(res, 200, {
       success: true,
-      paymentId: String(id),
-      transaction_id: String(id),
-      externalId,
-      copyPaste: String(copyPaste || ""),
-      qrcodeUrl: String(qrCode || "")
+      paymentId: String(transactionId),
+      transaction_id: String(transactionId),
+      externalId: externalReference,
+      copyPaste: String(paymentCode),
+      qrcodeUrl,
+      expiresAt: data.expiresAt || data.expires_at || null
     });
   } catch (error) {
-    console.error("TrustPag create request failed.", error);
-    return send(res, 502, { success: false, message: "Falha de comunicação com a TrustPag." });
+    console.error("SummitPay create request failed.", error);
+    return send(res, 502, { success: false, message: "Falha de comunicação com a SummitPay." });
   }
 }
