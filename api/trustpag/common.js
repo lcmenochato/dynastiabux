@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-// Use o host canonico para evitar o redirecionamento 308.
-export const API_BASE = "https://www.trustpag.space/api/v1";
+// Host oficial da API SummitPay (documentação: usesummitpay.com/api).
+export const API_BASE = "https://usesummitpay.com/api";
 
 export function send(res, status, body) {
   res.statusCode = status;
@@ -33,21 +33,21 @@ export function firstValueDeep(value, keys, depth = 0) {
   return "";
 }
 
-export function amountInCents(value) {
+export function amountInBRL(value) {
   const amount = Number(String(value ?? "").replace(",", "."));
   if (!Number.isFinite(amount) || amount <= 0) return 0;
-  return Math.round(amount * 100);
+  return Number(amount.toFixed(2));
 }
 
 export function makeExternalId() {
   return "dynastia_" + Date.now() + "_" + randomUUID().replace(/-/g, "").slice(0, 12);
 }
 
-// Aceita a chave pura ou colada por engano já com o prefixo Bearer.
+// Mantém o nome TRUSTPAG_API_KEY na Vercel; o valor agora é a chave SummitPay.
 export function getApiKey() {
   return String(process.env.TRUSTPAG_API_KEY || "")
     .trim()
-    .replace(/^Bearer\s+/i, "")
-    .replace(/^[\"']|[\"']$/g, "")
+    .replace(/^Bearer\\s+/i, "")
+    .replace(/^[\\"']|[\\"']$/g, "")
     .trim();
 }
