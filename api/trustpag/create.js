@@ -41,19 +41,19 @@ export default async function handler(req, res) {
   const document = String(
     clientFromBody.document || customerFromBody.document || body.document ||
     process.env.SUMMITPAY_CPF || process.env.SUMMITPAY_CUSTOMER_CPF || config.CPF || ""
-  ).replace(/\\D/g, "");
+  ).replace(/\D/g, "");
   const email = String(
     clientFromBody.email || customerFromBody.email || body.email || ""
   ).trim().toLowerCase();
   const phone = String(
     clientFromBody.phone || customerFromBody.phone ||
     process.env.SUMMITPAY_CUSTOMER_PHONE || config.PHONE || ""
-  ).replace(/\\D/g, "");
+  ).replace(/\D/g, "");
 
   if (!Number.isFinite(amount) || amount <= 0) {
     return send(res, 400, { success: false, message: "Valor inválido para gerar o Pix." });
   }
-  if (!name || ![11, 14].includes(document.length) || !/^\\S+@\\S+\\.\\S+$/.test(email)) {
+  if (!name || ![11, 14].includes(document.length) || !/^\S+@\S+\.\S+$/.test(email)) {
     return send(res, 400, {
       success: false,
       message: "Não foi possível obter os dados reais do pagador. Confira o nome, CPF/CNPJ e e-mail enviados à API."
