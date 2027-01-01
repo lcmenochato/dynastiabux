@@ -8,7 +8,7 @@ import {
 } from "./common.js";
 
 function readCustomerConfig() {
-  const raw = String(process.env.TRUSTPAG_CUSTOMER_DATA || "");
+  const raw = String(process.env.SUMMITPAY_CUSTOMER_DATA || "");
   const fields = Object.fromEntries(raw.split(";").map((part) => {
     const index = part.indexOf("=");
     return index < 0 ? ["", ""] : [part.slice(0, index).trim().toUpperCase(), part.slice(index + 1).trim()];
@@ -23,7 +23,7 @@ export default async function handler(req, res) {
 
   const apiKey = getApiKey();
   if (!apiKey) {
-    return send(res, 500, { success: false, message: "Configure TRUSTPAG_API_KEY na Vercel com a chave da SummitPay." });
+    return send(res, 500, { success: false, message: "Configure SUMMITPAY_API_KEY na Vercel com a chave da SummitPay." });
   }
 
   const body = readBody(req);
@@ -36,18 +36,18 @@ export default async function handler(req, res) {
   // quando o mecanismo atual os disponibilizar no corpo da requisição.
   const name = String(
     clientFromBody.name || customerFromBody.name || body.customerName ||
-    process.env.TRUSTPAG_CUSTOMER_NAME || config.NAME || ""
+    process.env.SUMMITPAY_CUSTOMER_NAME || config.NAME || ""
   ).trim();
   const document = String(
     clientFromBody.document || customerFromBody.document || body.document ||
-    process.env.TRUSTPAG_CPF || process.env.TRUSTPAG_CUSTOMER_CPF || config.CPF || ""
+    process.env.SUMMITPAY_CPF || process.env.SUMMITPAY_CUSTOMER_CPF || config.CPF || ""
   ).replace(/\\D/g, "");
   const email = String(
     clientFromBody.email || customerFromBody.email || body.email || ""
   ).trim().toLowerCase();
   const phone = String(
     clientFromBody.phone || customerFromBody.phone ||
-    process.env.TRUSTPAG_CUSTOMER_PHONE || config.PHONE || ""
+    process.env.SUMMITPAY_CUSTOMER_PHONE || config.PHONE || ""
   ).replace(/\\D/g, "");
 
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -65,7 +65,7 @@ export default async function handler(req, res) {
     body.orderId || body.reference || makeExternalId()
   ).slice(0, 64);
 
-  const notificationUrl = String(process.env.TRUSTPAG_CALLBACK_URL || "").trim();
+  const notificationUrl = String(process.env.SUMMITPAY_CALLBACK_URL || "").trim();
   const payload = {
     "api-key": apiKey,
     amount,
