@@ -11,17 +11,16 @@ export default async function handler(req, res) {
   }
 
   const body = req.method === "POST" ? readBody(req) : {};
-  const rawId = body.paymentId || body.idTransaction || body.id ||
-    body.external_reference || req.query?.id || req.query?.paymentId ||
-    req.query?.idTransaction || req.query?.external_reference || "";
+  const externalReference = body.external_reference || req.query?.external_reference || "";
+  const rawId = externalReference || body.paymentId || body.idTransaction || body.id ||
+    req.query?.id || req.query?.paymentId || req.query?.idTransaction || "";
   const id = Array.isArray(rawId) ? String(rawId[0] || "").trim() : String(rawId).trim();
 
   if (!id) {
     return send(res, 400, { success: false, message: "Informe o ID da transação." });
   }
 
-  const isExternalReference = Boolean(body.external_reference || req.query?.external_reference);
-  const queryName = isExternalReference ? "external_reference" : "idTransaction";
+  const queryName = externalReference ? "external_reference" : "idTransaction";
 
   try {
     const upstream = await fetch(
