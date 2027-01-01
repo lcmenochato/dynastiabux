@@ -43,9 +43,9 @@ export function makeExternalId() {
   return "dynastia_" + Date.now() + "_" + randomUUID().replace(/-/g, "").slice(0, 12);
 }
 
-// Mantém o nome TRUSTPAG_API_KEY na Vercel; o valor agora é a chave SummitPay.
+// Mantém o nome SUMMITPAY_API_KEY na Vercel; o valor agora é a chave SummitPay.
 export function getApiKey() {
-  return String(process.env.TRUSTPAG_API_KEY || "")
+  return String(process.env.SUMMITPAY_API_KEY || "")
     .trim()
     .replace(/^Bearer\\s+/i, "")
     .replace(/^[\\"']|[\\"']$/g, "")
