@@ -112,7 +112,7 @@ export default async function handler(req, res) {
     }
 
     let qrcodeUrl = String(qrBase64 || "");
-    if (qrcodeUrl && !/^data:image\\//i.test(qrcodeUrl) && !/^https?:\\/\\//i.test(qrcodeUrl)) {
+    if (qrcodeUrl && !/^data:image\//i.test(qrcodeUrl) && !/^https?:\/\//i.test(qrcodeUrl)) {
       qrcodeUrl = "data:image/png;base64," + qrcodeUrl;
     }
 
