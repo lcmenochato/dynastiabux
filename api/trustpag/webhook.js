@@ -37,9 +37,9 @@ export default async function handler(req, res) {
     });
   }
 
-  const secret = String(process.env.TRUSTPAG_WEBHOOK_SECRET || "").trim();
+  const secret = String(process.env.SUMMITPAY_WEBHOOK_SECRET || "").trim();
   if (!secret) {
-    console.error("SummitPay webhook: TRUSTPAG_WEBHOOK_SECRET não configurado.");
+    console.error("SummitPay webhook: SUMMITPAY_WEBHOOK_SECRET não configurado.");
     return send(res, 500, { success: false, message: "Segredo de assinatura do webhook não configurado." });
   }
 
@@ -75,7 +75,7 @@ export default async function handler(req, res) {
     }
 
     const apiKey = getApiKey();
-    if (!apiKey) return send(res, 500, { success: false, message: "TRUSTPAG_API_KEY não configurada." });
+    if (!apiKey) return send(res, 500, { success: false, message: "SUMMITPAY_API_KEY não configurada." });
 
     // Confere o estado diretamente na SummitPay antes de disparar o Purchase.
     const providerResponse = await fetch(
