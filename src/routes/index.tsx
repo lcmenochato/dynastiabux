@@ -408,6 +408,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
   const [pixError, setPixError] = useState("");
   const [payment, setPayment] = useState<{id:string;code:string;qr:string;amount:number}|null>(null);
   const [paid, setPaid] = useState(false);
+  const [pixCopied, setPixCopied] = useState(false);
   const [coupon, setCoupon] = useState("");
   const [discount, setDiscount] = useState(0);
   const [msg, setMsg] = useState("");
@@ -416,6 +417,17 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
   const total = subtotal * (1 - discount);
   const setQty = (a: number, d: number) => setItems((it) => { const n = { ...it, [a]: (it[a] || 0) + d }; if ((n[a] ?? 0) <= 0) delete n[a]; return n; });
   const api = "";
+  async function copyPixCode() {
+    if (!payment?.code) return;
+    try {
+      await navigator.clipboard.writeText(payment.code);
+      setPixCopied(true);
+      window.setTimeout(() => setPixCopied(false), 2500);
+    } catch (error) {
+      console.error("Não foi possível copiar o código Pix:", error);
+      setPixCopied(false);
+    }
+  }
   async function generatePix() {
     if (loadingPix || !username.trim() || !lines.length || !acceptedTerms) return;
     setLoadingPix(true);
@@ -527,7 +539,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
           {qrSource && <img src={qrSource} alt="QR Code Pix" onError={(event) => { const image = event.currentTarget; if (payment.code && image.dataset.fallback !== "used") { image.dataset.fallback = "used"; image.src = "https://quickchart.io/qr?size=240&margin=2&text=" + encodeURIComponent(payment.code); } }} className="mx-auto mt-5 h-56 w-56 rounded-xl bg-white p-3" />}
           {payment.code && <>
             <p className="mt-4 break-all rounded-xl bg-muted p-3 text-xs text-muted-foreground">{payment.code}</p>
-            <button onClick={() => navigator.clipboard?.writeText(payment.code)} className="mt-3 w-full rounded-full bg-gold py-3 font-bold text-primary-foreground">Copiar código PIX</button>
+            <button onClick={copyPixCode} className={"mt-3 w-full rounded-full bg-gold py-3 font-bold text-primary-foreground transition-all duration-200 hover:brightness-110 active:scale-[0.98] " + (pixCopied ? "scale-[0.98] shadow-lg" : "")}>{pixCopied ? "✓ Pix copiado com sucesso!" : "Copiar código PIX"}</button>
           </>}
         </div>
         <div className={card}>
