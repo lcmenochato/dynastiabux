@@ -524,7 +524,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
       <main className="mx-auto max-w-xl space-y-6 px-4 py-8">
         <div className={card + " text-center"}>
           <h2 className="font-display text-2xl font-extrabold">Pague {brl(payment.amount)} via PIX</h2>
-          {qrSource && <img src={qrSource} alt="QR Code Pix" className="mx-auto mt-5 h-56 w-56 rounded-xl bg-white p-3" />}
+          {qrSource && <img src={qrSource} alt="QR Code Pix" onError={(event) => { const image = event.currentTarget; if (payment.code && image.dataset.fallback !== "used") { image.dataset.fallback = "used"; image.src = "https://quickchart.io/qr?size=240&margin=2&text=" + encodeURIComponent(payment.code); } }} className="mx-auto mt-5 h-56 w-56 rounded-xl bg-white p-3" />}
           {payment.code && <>
             <p className="mt-4 break-all rounded-xl bg-muted p-3 text-xs text-muted-foreground">{payment.code}</p>
             <button onClick={() => navigator.clipboard?.writeText(payment.code)} className="mt-3 w-full rounded-full bg-gold py-3 font-bold text-primary-foreground">Copiar código PIX</button>
