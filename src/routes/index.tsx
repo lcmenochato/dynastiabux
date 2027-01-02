@@ -42,6 +42,18 @@ const products = [
   { amount: 10000, price: 119.9, old: 159, img: "/images/robux-10000.jpg?v=prata-20261029" },
 ];
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const digitsOnly = (v: string) => v.replace(/\\D/g, "");
+const maskDocument = (v: string) => {
+  const d = digitsOnly(v).slice(0, 14);
+  if (d.length <= 11) return d.replace(/(\\d{3})(\\d)/, "$1.$2").replace(/(\\d{3})(\\d)/, "$1.$2").replace(/(\\d{3})(\\d{1,2})$/, "$1-$2");
+  return d.replace(/(\\d{2})(\\d)/, "$1.$2").replace(/(\\d{3})(\\d)/, "$1.$2").replace(/(\\d{3})(\\d)/, "$1/$2").replace(/(\\d{4})(\\d{1,2})$/, "$1-$2");
+};
+const maskPhone = (v: string) => {
+  const d = digitsOnly(v).slice(0, 11);
+  if (d.length <= 2) return d.length ? "(" + d : "";
+  if (d.length <= 6) return "(" + d.slice(0,2) + ") " + d.slice(2);
+  return "(" + d.slice(0,2) + ") " + d.slice(2, d.length - 4) + "-" + d.slice(-4);
+};
 
 function Reveal({ children, className = "" }: { children: import("react").ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -149,6 +161,9 @@ function Faq({ q, a }: { q: string; a: string }) {
 function SupportPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [customerName, setCustomerName] = useState("");
+  const [customerDocument, setCustomerDocument] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
   const [order, setOrder] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -434,7 +449,9 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
     setPixError("");
     try {
       // Save buyer details before Pix creation so the upsell can recover them after redirect.
-      const checkoutPurchase = JSON.stringify({ paymentId: "", email: email.trim(), username: username.trim(), name: username.trim(), amount: total });
+      const idempotencyKey = window.localStorage.getItem("cloudpag_idempotency_key") || ("dynastia_" + crypto.randomUUID().replace(/-/g, ""));
+      window.localStorage.setItem("cloudpag_idempotency_key", idempotencyKey);
+      const checkoutPurchase = JSON.stringify({ paymentId: "", email: email.trim(), username: username.trim(), name: customerName.trim(), amount: total });
       window.localStorage.setItem("kingdom_original_purchase", checkoutPurchase);
       try { window.sessionStorage.setItem("kingdom_original_purchase", checkoutPurchase); } catch (_) {}
       const response = await fetch(api + "/api/create-pix", {
@@ -442,9 +459,12 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
           email: email.trim(), username: username.trim(),
-          amount: Number(total.toFixed(2)),
+          customer: { name: customerName.trim(), document: digitsOnly(customerDocument), phone: digitsOnly(customerPhone) },
+          items: Object.fromEntries(lines.map(p => [String(p.amount), items[p.amount]])),
+          coupon: discount > 0 ? coupon.trim().toUpperCase() : "",
+          idempotencyKey,
           product: lines.map(p => String(p.amount) + " Robux x" + String(items[p.amount])).join(", "),
-          source: "kingdom-robux-new",
+          source: "dynastiabux-cloudpag",
           metadata: {
             email: email.trim().toLowerCase(),
             username: username.trim(),
@@ -469,7 +489,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
       const code = String(data.copyPaste || data.pix_copy_paste || data.copy_paste || data.pix_code || data.pixCode || data.qr_code || "");
       const qr = String(data.qrcodeUrl || data.qr_code_url || data.qrCodeUrl || data.qr_url || "");
       if (!id || (!code && !qr)) throw new Error("O servidor não retornou um Pix válido.");
-      const savedPurchase = JSON.stringify({ paymentId: id, email: email.trim(), username: username.trim(), name: username.trim(), amount: total });
+      const savedPurchase = JSON.stringify({ paymentId: id, email: email.trim(), username: username.trim(), name: customerName.trim(), amount: total });
       window.localStorage.setItem("kingdom_original_purchase", savedPurchase);
       try { window.sessionStorage.setItem("kingdom_original_purchase", savedPurchase); } catch (_) {}
       setPayment({id, code, qr, amount:total});
@@ -503,7 +523,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
         if (
   active &&
   (data.paid === true ||
-    ["APPROVED", "PAID", "COMPLETED", "CONFIRMED", "SUCCESS", "SUCCEEDED"].includes(status))
+    ["PAID"].includes(status))
 ) {
   setPaid(true);
   try {
@@ -511,7 +531,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
       paymentId: payment!.id,
       email: email.trim(),
       username: username.trim(),
-      name: username.trim(),
+      name: customerName.trim(),
       amount: payment!.amount
     });
     window.sessionStorage.setItem("kingdom_original_purchase", originalPurchase);
@@ -524,7 +544,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
       } catch (error) { console.error("Consulta Pix:",error); }
     }
     void check();
-    const interval = window.setInterval(check, 4000);
+    const interval = window.setInterval(check, 5000);
     return () => {active = false; window.clearInterval(interval);};
   }, [view, payment?.id, paid]);
   const card = "rounded-3xl border border-border bg-card p-6 shadow-gold";
@@ -578,6 +598,12 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
       </nav>
       <div className={card}>
         <h2 className="flex items-center gap-3 font-display text-2xl font-extrabold"><User className="h-6 w-6" /> Seus Dados</h2>
+        <label className="mt-5 block text-muted-foreground">Nome do pagador *</label>
+        <input autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Nome completo" className="mt-2 w-full rounded-xl border border-border bg-muted px-4 py-3 outline-none focus:border-primary" />
+        <label className="mt-5 block text-muted-foreground">CPF ou CNPJ *</label>
+        <input inputMode="numeric" autoComplete="off" value={customerDocument} onChange={(e) => setCustomerDocument(maskDocument(e.target.value))} placeholder="000.000.000-00" className="mt-2 w-full rounded-xl border border-border bg-muted px-4 py-3 outline-none focus:border-primary" />
+        <label className="mt-5 block text-muted-foreground">Telefone com DDD *</label>
+        <input inputMode="tel" autoComplete="tel" value={customerPhone} onChange={(e) => setCustomerPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" className="mt-2 w-full rounded-xl border border-border bg-muted px-4 py-3 outline-none focus:border-primary" />
         <label className="mt-5 block text-muted-foreground">Email *</label>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" className="mt-2 w-full rounded-xl border border-border bg-muted px-4 py-3 outline-none focus:border-primary" />
         <label className="mt-5 block text-muted-foreground">Usuário Roblox *</label>
@@ -624,7 +650,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
             <span>Li e aceito os <a href="/#politicas-kingdom" target="_blank" rel="noopener noreferrer" className="text-foreground underline">termos</a> e a <a href="/#politicas-kingdom" target="_blank" rel="noopener noreferrer" className="text-foreground underline">política de privacidade</a>.</span>
           </label>
         </div>
-        <button disabled={!acceptedTerms || loadingPix || !lines.length || !username.trim() || !/\S+@\S+\.\S+/.test(email)} onClick={generatePix} className="mt-5 w-full rounded-full bg-gold py-4 font-display text-lg font-extrabold text-primary-foreground disabled:opacity-50">{loadingPix ? "GERANDO PIX..." : "FINALIZAR COMPRA"}</button>
+        <button disabled={!acceptedTerms || loadingPix || !lines.length || !username.trim() || customerName.trim().length < 2 || ![11,14].includes(digitsOnly(customerDocument).length) || digitsOnly(customerPhone).length < 10 || digitsOnly(customerPhone).length > 11 || !/\S+@\S+\.\S+/.test(email)} onClick={generatePix} className="mt-5 w-full rounded-full bg-gold py-4 font-display text-lg font-extrabold text-primary-foreground disabled:opacity-50">{loadingPix ? "GERANDO PIX..." : "FINALIZAR COMPRA"}</button>
         {pixError && <p role="alert" className="mt-3 text-center text-destructive">{pixError}</p>}
         {lines.length > 0 && !/\S+@\S+\.\S+/.test(email) && <p className="mt-2 text-center text-sm text-muted-foreground">Preencha seu email para continuar</p>}
       </div>
