@@ -1,2 +1,1 @@
-// Rota de compatibilidade do checkout usando SummitPay.
-export { default } from "./trustpag/create.js";
+export { default } from "./cloudpag-create.js";
