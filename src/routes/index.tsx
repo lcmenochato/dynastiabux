@@ -96,7 +96,7 @@ function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void 
       <div className="flex flex-1 flex-col gap-1.5 p-3">
         <h3 className="font-display text-sm font-bold leading-tight">{p.amount.toLocaleString("pt-BR")} ROBUX</h3>
         <div className="flex items-center gap-1 text-primary">
-          {Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-3.5 w-3.5 ${i < (r.rating ?? 5) ? "fill-current" : "fill-transparent"}`} />)}
+          {Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-3.5 w-3.5 ${i < 5 ? "fill-current" : "fill-transparent"}`} />)}
           <span className="ml-1 text-sm text-muted-foreground">({40 + p.amount % 97})</span>
         </div>
         <div className="mt-auto flex items-baseline gap-2">
