@@ -96,7 +96,7 @@ function ProductCard({ p, onAdd }: { p: (typeof products)[0]; onAdd: () => void 
       <div className="flex flex-1 flex-col gap-1.5 p-3">
         <h3 className="font-display text-sm font-bold leading-tight">{p.amount.toLocaleString("pt-BR")} ROBUX</h3>
         <div className="flex items-center gap-1 text-primary">
-          {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />)}
+          {Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-3.5 w-3.5 ${i < (r.rating ?? 5) ? "fill-current" : "fill-transparent"}`} />)}
           <span className="ml-1 text-sm text-muted-foreground">({40 + p.amount % 97})</span>
         </div>
         <div className="mt-auto flex items-baseline gap-2">
@@ -119,7 +119,7 @@ function Logo({ big }: { big?: boolean }) {
   return <img src="https://i.postimg.cc/bN2y8Q5X/35-Sem-Titulo-20261230152407.png" alt="Kingdom Robux" className="h-24 w-auto max-w-[320px] object-contain sm:h-28" />;
 }
 
-const reviews: { name: string; text: string; img?: string }[] = [
+const reviews: { name: string; text: string; img?: string; rating?: number }[] = [
   { name: "gui_rbx", text: "Chegou certinho, olha meus robux aí! 5,7 mil na conta 🔥", img: "/images/review-17.jpg?v=20261016b" },
   { name: "nyx.dark", text: "Já comprei várias vezes, 27,3 mil robux e nunca tive problema!", img: "/images/review-18.jpg?v=20261016b" },
   { name: "davizinho", text: "18K na conta, entrega rapidinha. Melhor loja!", img: "/images/review-19.jpg?v=20261016b" },
@@ -135,6 +135,7 @@ const reviews: { name: string; text: string; img?: string }[] = [
   { name: "matheusgamer", text: "Já é minha quinta compra, nunca tive problema. Recomendo!" },
   { name: "sofia_2012", text: "Suporte respondeu super rápido, entrega perfeita 💛" },
   { name: "lucasrblx", text: "Pix caiu na hora e os robux vieram logo depois. Top demais." },
+  { name: "dB******yy", text: "Comprei 2 vezes com eles, top top topppp só queria deixar uma sugestão poderiam fazer um cupom de 50% de desconto de algum pacote de robux", rating: 4 },
 ];
 
 const faqs = [
