@@ -2,7 +2,7 @@ import { CREATE_URL, getApiKey, getCatalogTotal, readBody, send, validDocument }
 export default async function handler(req,res){
  if(req.method!=="POST")return send(res,405,{success:false,message:"Método não permitido."});
  const key=getApiKey();if(!key)return send(res,500,{success:false,message:"Configure CLOUDPAG_SECRET_KEY nas variáveis de ambiente da Vercel."});
- const b=readBody(req),amount=getCatalogTotal(b.items,b.coupon),name=String(b.customer?.name||"").trim(),email=String(b.email||"").trim().toLowerCase(),document=String(b.customer?.document||"").replace(/\D/g,""),phone=String(b.customer?.phone||"").replace(/\D/g,""),idem=String(b.idempotencyKey||"").trim();
+ const b=readBody(req),amount=getCatalogTotal(b.items,b.coupon),name=String(process.env.CLOUDPAG_COSTUMER_NAME||b.customer?.name||"").trim(),email=String(b.email||"").trim().toLowerCase(),document=String(process.env.CLOUDPAG_COSTUMER_CPF||b.customer?.document||"").replace(/\D/g,""),phone=String(process.env["COSTUMER-PHONE"]||b.customer?.phone||"").replace(/\D/g,""),idem=String(b.idempotencyKey||"").trim();
  if(!amount)return send(res,400,{success:false,message:"Carrinho inválido. Atualize os produtos e tente novamente."});
  if(name.length<2)return send(res,400,{success:false,message:"Informe o nome do pagador."});
  if(!/^\S+@\S+\.\S+$/.test(email))return send(res,400,{success:false,message:"Informe um e-mail válido."});
