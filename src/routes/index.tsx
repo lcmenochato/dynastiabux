@@ -489,6 +489,7 @@ function Checkout({ view, setView, items, setItems, onAdd }: { view: "checkout" 
       const code = String(data.copyPaste || data.pix_copy_paste || data.copy_paste || data.pix_code || data.pixCode || data.qr_code || "");
       const qr = String(data.qrcodeUrl || data.qr_code_url || data.qrCodeUrl || data.qr_url || "");
       if (!id || (!code && !qr)) throw new Error("O servidor não retornou um Pix válido.");
+      window.localStorage.removeItem("cloudpag_idempotency_key");
       const savedPurchase = JSON.stringify({ paymentId: id, email: email.trim(), username: username.trim(), name: customerName.trim(), amount: total });
       window.localStorage.setItem("kingdom_original_purchase", savedPurchase);
       try { window.sessionStorage.setItem("kingdom_original_purchase", savedPurchase); } catch (_) {}
