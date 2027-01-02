@@ -1,0 +1,14 @@
+import { CREATE_URL, getApiKey, getCatalogTotal, readBody, send, validDocument } from "./cloudpag-common.js";
+export default async function handler(req,res){
+ if(req.method!=="POST")return send(res,405,{success:false,message:"Método não permitido."});
+ const key=getApiKey();if(!key)return send(res,500,{success:false,message:"Configure CLOUDPAG_SECRET_KEY nas variáveis de ambiente da Vercel."});
+ const b=readBody(req),amount=getCatalogTotal(b.items,b.coupon),name=String(b.customer?.name||"").trim(),email=String(b.email||"").trim().toLowerCase(),document=String(b.customer?.document||"").replace(/\D/g,""),phone=String(b.customer?.phone||"").replace(/\D/g,""),idem=String(b.idempotencyKey||"").trim();
+ if(!amount)return send(res,400,{success:false,message:"Carrinho inválido. Atualize os produtos e tente novamente."});
+ if(name.length<2)return send(res,400,{success:false,message:"Informe o nome do pagador."});
+ if(!/^\S+@\S+\.\S+$/.test(email))return send(res,400,{success:false,message:"Informe um e-mail válido."});
+ if(!validDocument(document))return send(res,400,{success:false,message:"CPF/CNPJ inválido. Confira os números digitados."});
+ if(phone.length<10||phone.length>13)return send(res,400,{success:false,message:"Informe um telefone válido com DDD."});
+ if(idem.length<8||idem.length>128)return send(res,400,{success:false,message:"Chave de tentativa inválida. Atualize o checkout e tente novamente."});
+ const payload={amount,currency:"BRL",payment_method:"pix",description:String(b.product||"Pedido DynastiaBux").slice(0,180),external_id:idem,metadata:{username:String(b.username||"").trim().slice(0,64),source:"dynastiabux-checkout"},customer:{name,email,document,phone}};
+ try{const up=await fetch(CREATE_URL,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json","X-API-Key":key,"Idempotency-Key":idem},body:JSON.stringify(payload),cache:"no-store"});const raw=await up.text();let d={};try{d=raw?JSON.parse(raw):{}}catch{}const t=d.transaction||d.data?.transaction||d.data||{},pix=t.pix||d.pix||{},id=String(t.id||d.transaction_id||d.id||""),code=String(pix.copy_paste||pix.copyPaste||t.copy_paste||"");let qr=String(pix.qr_code||pix.qr_code_url||t.qr_code||"");if(qr&&!/^data:image\//i.test(qr)&&!/^https?:\/\//i.test(qr))qr="data:image/png;base64,"+qr;if(!up.ok||!id||(!code&&!qr)){const msg=typeof d.message==="string"?d.message:"A CloudPag não retornou os dados do Pix.";console.error("CloudPag create failed",{status:up.status,code:d.code||null});return send(res,up.status>=400?up.status:502,{success:false,message:msg});}return send(res,200,{success:true,paymentId:id,transaction_id:id,copyPaste:code,qrcodeUrl:qr,expiresAt:pix.expiration||t.expires_at||null,amount});}catch(e){console.error("CloudPag request failed",{message:e instanceof Error?e.message:"unknown"});return send(res,502,{success:false,message:"Falha de comunicação com a CloudPag. Consulte a tentativa antes de criar outra cobrança."});}
+}
